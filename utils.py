@@ -3,6 +3,7 @@ import re
 import xml.etree.ElementTree as ET
 import urllib.request
 import json
+import csv
 
 
 def parse_xml(readlines_content):
@@ -83,6 +84,20 @@ def extract_all_properties(project_path):
     return properties
 
 
+def get_saved_modules_namespaces():
+    with open("assets/modules-namespaces.csv") as raw_csv:
+        parsed_csv = list(csv.DictReader(raw_csv, delimiter=","))
+    
+    return parsed_csv
+
+
+def save_module_namespace(group_id, artifact_id, namespace):
+    with open("assets/modules-namespaces.csv", "a", newline="") as raw_csv:
+        csv_writer = csv.writer(raw_csv, delimiter=",")
+        csv_writer.writerow([group_id, artifact_id, namespace])
+
+    return True
+
 def retrieve_module_namespace(group_id, artifact_id, version):
     if group_id != "com.mulesoft.connectors":
         return
@@ -101,3 +116,5 @@ def retrieve_module_namespace(group_id, artifact_id, version):
             module_namespace = parsed_response["xmlDsl"]["namespace"].split("/")[-1]
             
             return module_namespace
+        
+save_module_namespace("com.mulesoft.connectors","mule-azure-data-lake-storage-connector","azure-data-lake-storage")

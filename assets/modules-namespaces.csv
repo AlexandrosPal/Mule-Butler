@@ -1,0 +1,5 @@
+group_id,artifact_id,namespace
+com.mulesoft.connectors,mule-azure-data-lake-storage-connector,azure-data-lake-storage
+com.mulesoft.connectors,mule-amazon-s3-connector,7.1.0
+com.mulesoft.connectors,mule4-amazon-redshift-connector,1.1.1
+com.mulesoft.connectors,mule4-amazon-lambda-connector,1.1.1

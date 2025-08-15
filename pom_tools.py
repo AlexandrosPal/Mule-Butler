@@ -2,7 +2,7 @@ import urllib.request
 import json
 import re
 
-from utils import get_pom_file, retrieve_module_namespace, get_all_xml_files
+from utils import get_pom_file, retrieve_module_namespace, get_all_xml_files, get_saved_modules_namespaces, save_module_namespace
 
 def check_duplicate_dependencies(project_path):
     parsed_pom = get_pom_file(project_path)
@@ -34,6 +34,8 @@ def check_duplicate_dependencies(project_path):
 def check_unused_modules(project_path):
     parsed_pom = get_pom_file(project_path)
 
+    saved_namespaces = get_saved_modules_namespaces()
+
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
     dependency_elements = parsed_pom.findall("m:dependencies/m:dependency", ns)
 
@@ -46,7 +48,13 @@ def check_unused_modules(project_path):
         version = version_elem.text if version_elem is not None else None
 
         if group_id != "org.mule.connectors":
-            module_namespace = retrieve_module_namespace(group_id, artifact_id, version)
+            saved_artifact_ids = list(map(lambda entry: entry["artifact_id"], saved_namespaces))
+
+            if artifact_id not in saved_artifact_ids:
+                module_namespace = retrieve_module_namespace(group_id, artifact_id, version)
+                save_module_namespace(group_id, artifact_id, version)
+            else:
+                module_namespace = list(filter(lambda entry: entry["artifact_id"] == artifact_id, saved_namespaces))[0]["namespace"]
         else:
             if "objectstore" not in artifact_id:
                 module_namespace = artifact_id.replace("mule-", "").replace("-connector", "")
@@ -78,5 +86,4 @@ def check_unused_modules(project_path):
 
     unused_modules = list({module: count for module, count in module_usage_tracker.items() if count == 0}.keys())
     
-    print(unused_modules)
     return unused_modules, module_information_to_ns_map
