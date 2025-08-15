@@ -1,0 +1,129 @@
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z INFO [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - {
+    "index": "mulesoft-dev",
+    "event": {
+        "correlationId": "123",
+        "key": "P01_IF1",
+        "level": "INFO",
+        "insertDate": "2025-08-12 09:00:00",
+        "insertDateNumber": "1754989200",
+        "user": "mule",
+        "serviceType": "API",
+        "sourceSystem": "POST urb-ms-exp-aws /bucket/uplaod",
+        "flowService": "POST urb-ms-sys-aws /bucket/upload",
+        "targetSystem": "AWS Backend eu-central-1",
+        "flagReqResp": "1",
+        "responseTime": "715",
+        "status": "ok",
+        "customFields": {
+            "fileType": "invoice"
+        },
+        "headers": {
+            "Content-Type": "application/octet-stream"
+        },
+        "queryParams": {
+        
+        },
+        "body": {
+            "content": "File in binary"
+        }
+    }
+}
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z INFO [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - {
+    "index": "mulesoft-dev",
+    "event": {
+        "correlationId": "123",
+        "key": "P01_IF1",
+        "level": "INFO",
+        "insertDate": "2025-08-12 09:00:00",
+        "insertDateNumber": "1754989200",
+        "user": "mule",
+        "serviceType": "API",
+        "sourceSystem": "POST urb-ms-exp-aws /bucket/uplaod",
+        "flowService": "POST urb-ms-sys-aws /bucket/upload",
+        "targetSystem": "AWS Backend eu-central-1",
+        "flagReqResp": "0",
+        "responseTime": "3015",
+        "status": "ok",
+        "customFields": {
+            "fileType": "invoice"
+        },
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "queryParams": {
+        
+        },
+        "body": {
+            "content": "File uploaded successfully."
+        }
+    }
+}
+2025-08-12T09:00:00.000Z INFO [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - {
+    "index": "mulesoft-dev",
+    "event": {
+        "correlationId": "456",
+        "key": "P01_IF2",
+        "level": "INFO",
+        "insertDate": "2025-08-12 09:00:00",
+        "insertDateNumber": "1754989200",
+        "user": "mule",
+        "serviceType": "API",
+        "sourceSystem": "POST urb-ms-exp-aws /bucket/uplaod",
+        "flowService": "POST urb-ms-sys-aws /bucket/upload",
+        "targetSystem": "AWS Backend eu-central-1",
+        "flagReqResp": "1",
+        "responseTime": "511",
+        "status": "ok",
+        "customFields": {
+            "fileType": "legal"
+        },
+        "headers": {
+            "Content-Type": "application/octet-stream"
+        },
+        "queryParams": {
+        
+        },
+        "body": {
+            "content": "File in binary"
+        }
+    }
+}
+2025-08-12T09:00:00.000Z INFO [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - {
+    "index": "mulesoft-dev",
+    "event": {
+        "correlationId": "456",
+        "key": "P01_IF2",
+        "level": "INFO",
+        "insertDate": "2025-08-12 09:00:00",
+        "insertDateNumber": "1754989200",
+        "user": "mule",
+        "serviceType": "API",
+        "sourceSystem": "POST urb-ms-exp-aws /bucket/uplaod",
+        "flowService": "POST urb-ms-sys-aws /bucket/upload",
+        "targetSystem": "AWS Backend eu-central-1",
+        "flagReqResp": "0",
+        "responseTime": "13015",
+        "status": "error",
+        "customFields": {
+            "fileType": "legal"
+        },
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "queryParams": {
+        
+        },
+        "body": {
+            "content": "File upload failed."
+        }
+    }
+}
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum
+2025-08-12T09:00:00.000Z WARN [abc12] LoggerMessageProcessor event:dsg7-s986sdgh-7778d75-abc12 [urb-ms-sys-aws].log-app.CPU_INTENSIVE @52a247f8 - Lorem ipsum

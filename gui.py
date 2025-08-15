@@ -1,0 +1,274 @@
+import tkinter as tk
+from tkinter import filedialog
+from idlelib.tooltip import Hovertip
+
+from utils import is_valid_mule_project
+from flows_and_schedulers import stop_schedulers
+from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_unused_properties
+from pom_tools import check_duplicate_dependencies, check_unused_modules
+
+
+class MuleButlerApp(tk.Tk):
+    def __init__(self):
+        super().__init__()
+
+        # Window settings
+        self.title("Mule Butler")
+        self.geometry("550x650")
+        self.configure(bg="#f5f5f5")
+
+        # Variables
+        self.project_path_var = tk.StringVar()
+        self.status_var = tk.StringVar(value="Ready")
+
+        # Build UI
+        self.create_title()
+        self.create_project_selector()
+        self.create_feature_buttons()
+        self.create_status_bar()
+
+    # ---------- UI Sections ----------
+    def create_title(self):
+        title_label = tk.Label(
+            self, text="Mule Butler", font=("Arial", 20, "bold"), bg="#f5f5f5"
+        )
+        title_label.pack(pady=10)
+
+
+    def create_project_selector(self):
+        frame_project = tk.Frame(self, bg="#f5f5f5")
+        frame_project.pack(pady=10)
+
+        tk.Entry(frame_project, textvariable=self.project_path_var, width=50).pack(
+            side="left", padx=5
+        )
+        tk.Button(
+            frame_project, text="Select a project", command=self.select_folder,
+            bg="#4CAF50", fg="white"
+        ).pack(side="left", padx=5)
+
+
+    def create_feature_buttons(self):
+        frame_features = tk.Frame(self, bg="#f5f5f5")
+        frame_features.pack(pady=20)
+
+        features = {
+            "Flows & Schedulers": [
+                "Stop All Schedulers"
+            ],
+            "Environment Properties": [
+                "Create Env Files",
+                "Rename Env Files",
+                "Compare Env Files",
+                "Check Unused Properties"
+            ],
+            "Git Processes": [
+                
+            ],
+            "POM Tools": [
+                "Insert CloudHub 2.0 Plugin",
+                "Check Duplicate Dependencies",
+                "Check Unused Modules"
+            ],
+            "Validation & Reports": [
+                
+            ],
+            "CI/CD Helpers": [
+                "Generate Deploy Config"
+            ],
+        }
+
+        for category, actions in features.items():
+            cat_frame = tk.LabelFrame(
+                frame_features, text=category, bg="#f5f5f5", padx=10, pady=10
+            )
+            cat_frame.pack(fill="x", pady=5)
+
+            for action in actions:
+                tk.Button(
+                    cat_frame, text=action, width=40,
+                    command=lambda a=action: self.run_action(a),
+                    bg="#2196F3", fg="white"
+                ).pack(pady=2)
+
+
+    def create_status_bar(self):
+        status_bar = tk.Label(self, textvariable=self.status_var, relief="sunken", anchor="w", bg="white")
+        status_bar.pack(side="bottom", fill="x")
+
+
+    def select_folder(self):
+        folder = filedialog.askdirectory()
+
+        if not is_valid_mule_project(folder):
+            self.status_var.set("Please select a valid mule project.")
+            return None
+
+        elif folder:
+            self.project_path_var.set(folder)
+            self.status_var.set(f"Project loaded from: {folder}")
+
+
+    def run_action(self, action_name):
+        project_path = self.project_path_var.get()
+
+        if not project_path:
+            self.status_var.set("Please select a project folder first.")
+            return None
+
+        match action_name:
+            case "Stop All Schedulers":
+                stop_schedulers(project_path)
+                self.status_var.set(f"Schedulers stopped in {project_path}")
+                    
+            case "Create Env Files":
+                create_env_files(project_path)
+                self.status_var.set(f"Environment files created at {project_path}")
+
+            case "Rename Env Files":
+                self.open_rename_popup(project_path)
+
+            case "Compare Env Files":
+                inconsistencies = compare_env_files(project_path)
+
+                if inconsistencies:
+                    self.open_inconsistencies_popup(inconsistencies)
+                else:
+                    self.status_var.set(f"All properties are aligned")
+
+            case "Check Unused Properties":
+                unused_properties = check_unused_properties(project_path)
+                
+                if unused_properties:
+                    self.open_unused_properties_popup(unused_properties)
+                else:
+                    self.status_var.set(f"All properties are in use")
+
+            case "Check Duplicate Dependencies":
+                duplicate_dependencies = check_duplicate_dependencies(project_path)
+
+                if duplicate_dependencies:
+                    self.open_duplicate_dependencies_popup(duplicate_dependencies)
+                else:
+                    self.status_var.set(f"All dependencies are unique")
+
+            case "Check Unused Modules":
+                unused_modules, module_information_to_ns_map = check_unused_modules(project_path)
+
+                if unused_modules:
+                    self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
+                else:
+                    self.status_var.set(f"All modules are used")
+
+
+    def open_rename_popup(self, project_path):
+        popup = tk.Toplevel(self)
+        popup.title("Rename Environment Files")
+        popup.geometry("300x150")
+        popup.configure(bg="#f5f5f5")
+
+        tk.Label(popup, text="Old Environment:", bg="#f5f5f5").pack(pady=5)
+        old_env_var = tk.StringVar()
+        tk.Entry(popup, textvariable=old_env_var).pack()
+
+        tk.Label(popup, text="New Environment:", bg="#f5f5f5").pack(pady=5)
+        new_env_var = tk.StringVar()
+        tk.Entry(popup, textvariable=new_env_var).pack()
+
+        def rename_action():
+            old_env = old_env_var.get().strip()
+            new_env = new_env_var.get().strip()
+            if not old_env or not new_env:
+                self.status_var.set("Please fill in both environment fields.")
+                return
+            rename_env_files(project_path, old_env, new_env)
+
+            popup.destroy()
+
+        tk.Button(popup, text="Rename", command=rename_action, bg="#2196F3", fg="white").pack(pady=10)
+
+
+    def open_inconsistencies_popup(self, inconsistencies):
+        popup = tk.Toplevel(self)
+        popup.title("Properties inconsistencies")
+        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+
+        tk.Label( popup, text="Detected Property Inconsistencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+
+        for inconsistency in inconsistencies:
+            env = list(inconsistency.keys())[0]
+
+            env_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            env_frame.pack(fill="x", pady=5)
+
+            tk.Label( env_frame, text=f"Env: {env}", font=("Arial", 11, "bold"), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+            for prop in inconsistency[env]:
+                tk.Label( env_frame, text=f"• {prop}", font=("Arial", 10), bg="white", anchor="w").pack(fill="x", padx=15, pady=1)
+
+        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+
+
+    def open_unused_properties_popup(self, unused_properties):
+        popup = tk.Toplevel(self)
+        popup.title("Unused properties")
+        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+
+        tk.Label( popup, text="Detected unused properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        
+        properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+        properties_frame.pack(fill="x", pady=5)
+
+        for property in unused_properties:
+            tk.Label(properties_frame, text=property, font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+
+
+    def open_duplicate_dependencies_popup(self, duplicate_dependencies):
+        popup = tk.Toplevel(self)
+        popup.title("Duplicated dependencies")
+        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+
+        tk.Label( popup, text="Detected duplicate dependencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        
+
+        for dependency in duplicate_dependencies:
+            properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            properties_frame.pack(fill="x", pady=5)
+
+            tk.Label(properties_frame, text=f"Group ID: {dependency[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(properties_frame, text=f"Artifact ID: {dependency[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(properties_frame, text=f"Version: {dependency[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+
+
+    def open_unused_modules_popup(self, unused_modules, module_information_to_ns_map):
+        popup = tk.Toplevel(self)
+        popup.title("Unused modules")
+        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+
+        tk.Label( popup, text="Detected unused modules", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        
+
+        for ns in unused_modules:
+            group_id = module_information_to_ns_map[ns]["group_id"]
+            artifact_id = module_information_to_ns_map[ns]["artifact_id"]
+            version = module_information_to_ns_map[ns]["version"]
+
+            properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            properties_frame.pack(fill="x", pady=5)
+
+            tk.Label(properties_frame, text=f"Group ID: {group_id}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(properties_frame, text=f"Artifact ID: {artifact_id}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(properties_frame, text=f"Version: {version}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+
+
+
+
+if __name__ == "__main__":
+    app = MuleButlerApp()
+    app.mainloop()

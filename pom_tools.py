@@ -1,0 +1,82 @@
+import urllib.request
+import json
+import re
+
+from utils import get_pom_file, retrieve_module_namespace, get_all_xml_files
+
+def check_duplicate_dependencies(project_path):
+    parsed_pom = get_pom_file(project_path)
+
+    ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+    dependency_elements = parsed_pom.findall("m:dependencies/m:dependency", ns)
+
+    dependencies = []
+    for dependency in dependency_elements:
+        group_id = dependency.find("m:groupId", ns).text
+        artifact_id = dependency.find("m:artifactId", ns).text
+        version_elem = dependency.find("m:version", ns)
+        version = version_elem.text if version_elem is not None else None
+
+        dependencies.append((group_id, artifact_id, version))
+
+    seen = set()
+    duplicate_dependencies = set()
+
+    for dependency in dependencies:
+        if dependency in seen:
+            duplicate_dependencies.add(dependency)
+        else:
+            seen.add(dependency)
+
+    return duplicate_dependencies
+
+
+def check_unused_modules(project_path):
+    parsed_pom = get_pom_file(project_path)
+
+    ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+    dependency_elements = parsed_pom.findall("m:dependencies/m:dependency", ns)
+
+    module_namespaces = []
+    module_information_to_ns_map = {}
+    for dependency in dependency_elements:
+        group_id = dependency.find("m:groupId", ns).text
+        artifact_id = dependency.find("m:artifactId", ns).text
+        version_elem = dependency.find("m:version", ns)
+        version = version_elem.text if version_elem is not None else None
+
+        if group_id != "org.mule.connectors":
+            module_namespace = retrieve_module_namespace(group_id, artifact_id, version)
+        else:
+            if "objectstore" not in artifact_id:
+                module_namespace = artifact_id.replace("mule-", "").replace("-connector", "")
+            else:
+                module_namespace = "os"
+        module_namespaces.append(module_namespace)
+        module_information_to_ns_map[module_namespace] = {
+            "group_id": group_id,
+            "artifact_id": artifact_id,
+            "version": version
+        }
+
+    module_usage_tracker = {}
+    for module in module_namespaces:
+        if module is not None:
+            module_usage_tracker[module] = 0
+
+    xml_files = get_all_xml_files(project_path)
+    for file in xml_files:
+        with open(file, "r") as xml:
+            parsed_xml = xml.read()
+
+            for ns in module_namespaces:
+                pattern = rf"<\w*:?{ns}[>\s:]"
+
+                referenced_operations = [match for match in re.findall(pattern, parsed_xml)]
+                if referenced_operations and ns in module_usage_tracker:
+                    module_usage_tracker[ns] += 1
+
+    unused_modules = list({module: count for module, count in module_usage_tracker.items() if count == 0}.keys())
+    
+    print(unused_modules)
+    return unused_modules, module_information_to_ns_map
