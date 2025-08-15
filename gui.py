@@ -170,6 +170,7 @@ class MuleButlerApp(tk.Tk):
 
             case "Generate basic project structure (HTTP)":
                 generate_basic_project_structure_http(project_path)
+                self.status_var.set(f"Basic structure implemented")
 
 
     def open_rename_popup(self, project_path):

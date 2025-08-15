@@ -12,7 +12,6 @@ def import_pom_dependencies(project_path):
     existing_dependencies, ns = get_pom_dependencies(pom_file)
 
     standard_dependencies = json.loads(get_project_structure_asset_file("standard-dependencies.json"))
-    standard_dependencies_artifacts_ids = list(map(lambda entry: entry["artifact_id"], standard_dependencies))
     
     existing_dependencies_artifact_ids = [dependency.find("m:artifactId", ns).text for dependency in existing_dependencies]
 
@@ -180,6 +179,6 @@ def generate_basic_project_structure_http(project_path):
     create_common_file(project_path)
     move_main_configuration_to_global(project_path)
     create_apikit_error_handler(project_path)             # get actual files
-    create_munits_apikit_error_handler(project_path)      # get actual files
-    create_munits_global_error_handler(project_path)      # get actual files
+    create_munits_apikit_error_handler(project_path)      # get actual files, includes addition of /src/test/resources base folders and empty files
+    create_munits_global_error_handler(project_path)      # get actual files, includes addition of /src/test/resources base folders and empty files
     import_cloudhub_deployment_plugin(project_path)       # get actual files
