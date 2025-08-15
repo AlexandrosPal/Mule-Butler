@@ -2,14 +2,9 @@ import json
 import re
 
 from envrionment_properties import create_env_files
-from utils.pom_utils import get_pom_file, get_pom_dependencies, add_pom_dependency, get_pom_plugins
-
-
-def get_project_structure_asset_file(file):
-    with open(f"assets/basic_project_structure/{file}") as raw_file:
-        file_content = raw_file.read()
-
-        return file_content
+from pom_tools import import_cloudhub_deployment_plugin
+from utils.file_utils import get_project_structure_asset_file
+from utils.pom_utils import get_pom_file, get_pom_dependencies, add_pom_dependency
     
 
 def import_pom_dependencies(project_path):
@@ -176,31 +171,6 @@ def create_munits_global_error_handler(project_path):
         test_suite_file.write(global_error_handler_test_suite_file_content)
 
     return True
-
-
-def import_cloudhub_deployment_plugin(project_path):
-    pom_file = get_pom_file(project_path)
-    existing_plugins, ns = get_pom_plugins(pom_file)
-    mule_maven_plugin_artifact_id = "mule-maven-plugin"
-
-    mule_maven_plugin = get_project_structure_asset_file("cloudhub-two-deployment-plugin.xml")
-
-    existing_plugins_artifact_ids = [plugin.find("m:artifactId", ns).text for plugin in existing_plugins]
-
-    if mule_maven_plugin_artifact_id in existing_plugins_artifact_ids:
-        with open(f"{project_path}/pom.xml", "r") as raw_pom:
-            parsed_pom = raw_pom.read()
-            mule_maven_plugin_pattern = r"<plugin>\s*<groupId>org\.mule\.tools\.maven<\/groupId>\s*<artifactId>mule-maven-plugin<\/artifactId>[\s\S]*?<\/plugin>"
-            mule_maven_plugin_matches = [match for match in re.findall(mule_maven_plugin_pattern, parsed_pom)]
-
-            if mule_maven_plugin_matches:
-                mule_maven_plugin_matches = mule_maven_plugin_matches[0]
-                parsed_pom = parsed_pom.replace(mule_maven_plugin_matches, mule_maven_plugin)
-
-        with open(f"{project_path}/pom.xml", "w") as pom_file:
-            pom_file.write(parsed_pom)
-    else:
-        print("not found")
 
 
 def generate_basic_project_structure_http(project_path):

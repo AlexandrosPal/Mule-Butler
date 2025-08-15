@@ -26,3 +26,10 @@ def get_all_xml_files(project_path):
     xml_files = [os.path.join(dp, f) for dp, dn, filenames in os.walk(f"{project_path}/src/main/mule") for f in filenames if os.path.splitext(f)[1] == '.xml']
     
     return xml_files
+
+
+def get_project_structure_asset_file(file):
+    with open(f"assets/basic_project_structure/{file}") as raw_file:
+        file_content = raw_file.read()
+
+        return file_content

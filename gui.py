@@ -5,7 +5,7 @@ from idlelib.tooltip import Hovertip
 from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_unused_properties
 from flows_and_schedulers import stop_schedulers
-from pom_tools import check_duplicate_dependencies, check_unused_modules
+from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
 from utils.file_utils import is_valid_mule_project
 
 
@@ -147,6 +147,10 @@ class MuleButlerApp(tk.Tk):
                     self.open_unused_properties_popup(unused_properties)
                 else:
                     self.status_var.set(f"All properties are in use")
+
+            case "Insert CloudHub 2.0 Plugin":
+                import_cloudhub_deployment_plugin(project_path)
+                self.status_var.set(f"Plugin imported")
 
             case "Check Duplicate Dependencies":
                 duplicate_dependencies = check_duplicate_dependencies(project_path)

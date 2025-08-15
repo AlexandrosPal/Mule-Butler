@@ -1,8 +1,35 @@
 import re
 
-from utils.file_utils import get_all_xml_files
+from utils.file_utils import get_all_xml_files, get_project_structure_asset_file
 from utils.module_utils import retrieve_module_namespace, get_saved_modules_namespaces, save_module_namespace
-from utils.pom_utils import get_pom_file, get_pom_dependencies
+from utils.pom_utils import get_pom_file, get_pom_dependencies, get_pom_plugins
+
+
+def import_cloudhub_deployment_plugin(project_path):
+    pom_file = get_pom_file(project_path)
+    existing_plugins, ns = get_pom_plugins(pom_file)
+    mule_maven_plugin_artifact_id = "mule-maven-plugin"
+
+    mule_maven_plugin = get_project_structure_asset_file("cloudhub-two-deployment-plugin.xml")
+
+    existing_plugins_artifact_ids = [plugin.find("m:artifactId", ns).text for plugin in existing_plugins]
+
+    with open(f"{project_path}/pom.xml", "r") as raw_pom:
+        parsed_pom = raw_pom.read()
+        
+        if mule_maven_plugin_artifact_id in existing_plugins_artifact_ids:
+            mule_maven_plugin_pattern = r"<plugin>\s*<groupId>org\.mule\.tools\.maven<\/groupId>\s*<artifactId>mule-maven-plugin<\/artifactId>[\s\S]*?<\/plugin>"
+            mule_maven_plugin_matches = [match for match in re.findall(mule_maven_plugin_pattern, parsed_pom)]
+
+            if mule_maven_plugin_matches:
+                mule_maven_plugin_matches = mule_maven_plugin_matches[0]
+                parsed_pom = parsed_pom.replace(mule_maven_plugin_matches, mule_maven_plugin)
+
+        else:
+           parsed_pom = parsed_pom.replace("<plugins>", f"<plugins>\n            {mule_maven_plugin}")
+    
+    with open(f"{project_path}/pom.xml", "w") as pom_file:
+        pom_file.write(parsed_pom)
 
 
 def check_duplicate_dependencies(project_path):
