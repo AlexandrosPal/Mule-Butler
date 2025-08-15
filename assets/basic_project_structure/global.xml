@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties" xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd
+http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd">
+	<api-gateway:autodiscovery apiId="${api.id}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="744a06d4-b888-4b74-9cea-f2f610f9ec2b" flowRef="--main-flow--" />
+	<global-property doc:name="Global Property" doc:id="684654de-ea1c-488c-b71a-261b2c8d49bf" name="env" value="local" />
+	<configuration-properties doc:name="Configuration properties" doc:id="6b4e9819-eeeb-4bf5-aa9c-15f32e353818" file="${env}\\${env}-config.properties" />
+	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="54e45d05-1f37-4108-b5ae-afde72d6380c" file="${env}\\${env}-sec-config.properties" key="${encrypt.key}" >
+		<secure-properties:encrypt algorithm="Blowfish" />
+	</secure-properties:config>
+	<error-handler name="global-error-handler" doc:id="b5edde7c-385d-43f9-9777-55c049b0d91b" >
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="16728351-4638-4def-9a54-7625b6712c9c" type="ANY">
+			<flow-ref doc:name="save-global-error" doc:id="e75a27a2-17e3-4c68-a58a-4472a4b4b1d1" name="save-global-error"/>
+		</on-error-continue>
+	</error-handler>
+</mule>

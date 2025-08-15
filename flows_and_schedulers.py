@@ -1,6 +1,6 @@
 import xml.etree.ElementTree as ET
 
-from utils import get_all_xml_files, parse_xml
+from utils.file_utils import get_all_xml_files, parse_xml
 
 def stop_schedulers(project_path):
     xml_files = get_all_xml_files(project_path)

@@ -1,0 +1,20 @@
+<error-handler>
+    <on-error-propagate type="APIKIT:BAD_REQUEST">
+        <flow-ref doc:name="save-apikit-error" doc:id="493e5529-cd65-425d-9658-ddc397067da8" name="save-apikit-error" />
+    </on-error-propagate>
+    <on-error-propagate type="APIKIT:NOT_FOUND">
+        <flow-ref doc:name="save-apikit-error" doc:id="cd782196-328d-423d-be1e-f1088f7212e0" name="save-apikit-error" />
+    </on-error-propagate>
+    <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
+        <flow-ref doc:name="save-apikit-error" doc:id="3546c7f8-f572-42fd-9426-e19f7f570ac6" name="save-apikit-error" />
+    </on-error-propagate>
+    <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+        <flow-ref doc:name="save-apikit-error" doc:id="50507b28-933e-4926-ad2f-56f3453fa731" name="save-apikit-error" />
+    </on-error-propagate>
+    <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+        <flow-ref doc:name="save-apikit-error" doc:id="58d0b844-0a31-44aa-9f9b-b5158118d4d0" name="save-apikit-error" />
+    </on-error-propagate>
+    <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+        <flow-ref doc:name="save-apikit-error" doc:id="4dd46daf-dfb9-4e8d-be78-5bba16f62c70" name="save-apikit-error"/>
+    </on-error-propagate>
+</error-handler>

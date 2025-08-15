@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<sub-flow name="save-input" doc:id="972cd9a9-81e5-4a57-9897-082b990838ad" >
+		<set-variable value="#[payload]" doc:name="inputPayload" doc:id="09c1eca2-b8b0-4a7f-aa12-38cb19c6541e" variableName="inputPayload"/>
+		<set-variable value="#[attributes]" doc:name="inputAttributes" doc:id="76cad78c-ec31-4e38-8266-bc69abe8f488" variableName="inputAttributes"/>
+		<set-variable value="#[correlationId]" doc:name="correlationId" doc:id="180d2ff9-f75f-43ba-803c-7f0020c82cc0" variableName="correlationId"/>
+	</sub-flow>
+	<sub-flow name="clear-input" doc:id="b9ae3459-712a-4e02-8b87-1a2a8da44a00" >
+		<remove-variable doc:name="inputPayload" doc:id="70d4d435-d4b4-41a5-a730-65e906712171" variableName="#[vars.inputPayload]"/>
+		<remove-variable doc:name="inputAttributes" doc:id="02685c83-d623-46b9-8b76-ac8599040950" variableName="#[vars.inputAttributes]"/>
+	</sub-flow>
+	<sub-flow name="save-apikit-error" doc:id="6062bda6-99fe-48d4-b30d-6985ee919fa9" >
+		<ee:transform doc:name="errorPayload" doc:id="c5c7fe9e-6470-4cd6-98b4-499c0f8f1288" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="errorPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	errorCode: error.errorCode,
+	error: {
+		errorDescription: error.description,
+		errorMessage: error.message,
+		errorPayload: {
+			response: error.errorPayload
+		}
+	}
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="save-global-error" doc:id="6878590d-b629-4ca6-89ae-f9f14504c54f" >
+		<ee:transform doc:name="errorPayload" doc:id="c36a57a8-cd20-4623-b037-cc97996655a4" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="errorPayload" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	errorCode: error.errorCode,
+	error: {
+		errorDescription: error.description,
+		errorMessage: error.message,
+		errorPayload: {
+			response: error.errorPayload
+		}
+	}
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+	</sub-flow>
+	<sub-flow name="request-logger" doc:id="6a66462f-8d94-41bb-994f-4e923d61af04" >
+		<ee:transform doc:name="logObject" doc:id="bc52efca-a525-4213-b80f-bdb8f048f8f9" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="logObject" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	index: p('log.index'),
+	event: {
+		level: "INFO",
+		flagReqResp: "1"
+	}
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="send-log-message" doc:id="3290a10d-ee5b-4c8e-b368-e3aceabd6e57" message="#[vars.logObject]"/>
+	</sub-flow>
+	<sub-flow name="response-logger" doc:id="58619e12-316e-45e6-ba7a-2b2a268dad87" >
+		<ee:transform doc:name="logObject" doc:id="95ce8e7c-f715-43d5-a59f-e0eee5cfca61" >
+			<ee:message />
+			<ee:variables >
+				<ee:set-variable variableName="logObject" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+	index: p('log.index'),
+	event: {
+		level: "INFO",
+		flagReqResp: "0"
+	}
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="send-log-message" doc:id="34fb6453-bdef-4e88-aaec-a2f9b04f1ad5" message="#[vars.logObject]" />
+	</sub-flow>
+</mule>

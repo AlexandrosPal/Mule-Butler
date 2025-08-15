@@ -1,7 +1,8 @@
 import os
 import re
 
-from utils import get_all_properties_files, extract_all_properties, get_all_xml_files
+from utils.file_utils import get_all_xml_files
+from utils.properties_utils import get_all_properties_files, extract_all_properties
 
 def create_env_files(project_path):
     all_files = get_all_properties_files(project_path)

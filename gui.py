@@ -2,10 +2,11 @@ import tkinter as tk
 from tkinter import filedialog
 from idlelib.tooltip import Hovertip
 
-from utils import is_valid_mule_project
-from flows_and_schedulers import stop_schedulers
+from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_unused_properties
+from flows_and_schedulers import stop_schedulers
 from pom_tools import check_duplicate_dependencies, check_unused_modules
+from utils.file_utils import is_valid_mule_project
 
 
 class MuleButlerApp(tk.Tk):
@@ -14,7 +15,7 @@ class MuleButlerApp(tk.Tk):
 
         # Window settings
         self.title("Mule Butler")
-        self.geometry("550x650")
+        self.geometry("550x750")
         self.configure(bg="#f5f5f5")
 
         # Variables
@@ -76,6 +77,9 @@ class MuleButlerApp(tk.Tk):
             "CI/CD Helpers": [
                 "Generate Deploy Config"
             ],
+            "Development": [
+                "Generate basic project structure (HTTP)"
+            ]
         }
 
         for category, actions in features.items():
@@ -159,6 +163,9 @@ class MuleButlerApp(tk.Tk):
                     self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
                 else:
                     self.status_var.set(f"All modules are used")
+
+            case "Generate basic project structure (HTTP)":
+                generate_basic_project_structure_http(project_path)
 
 
     def open_rename_popup(self, project_path):

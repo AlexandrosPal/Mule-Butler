@@ -1,0 +1,28 @@
+[
+    {
+        "group_id": "com.mulesoft.modules",
+        "artifact_id": "mule-secure-configuration-property-module",
+        "version": "1.2.7",
+        "classifier": "mule-plugin"
+    },
+    {
+        "group_id": "com.mulesoft.munit",
+        "artifact_id": "munit-runner",
+        "version": "3.4.0",
+        "classifier": "mule-plugin",
+        "scope": "test"
+    },
+    {
+        "group_id": "com.mulesoft.munit",
+        "artifact_id": "munit-tools",
+        "version": "3.4.0",
+        "classifier": "mule-plugin",
+        "scope": "test"
+    },
+    {
+        "group_id": "org.mule.weave",
+        "artifact_id": "assertions",
+        "version": "1.2.1",
+        "scope": "test"
+    }
+]
