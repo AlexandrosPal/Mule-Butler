@@ -94,7 +94,6 @@ def check_unused_modules(project_path):
                     .replace("-connector", "")
             else:
                 module_namespace = "os"
-
         else:
             continue
 

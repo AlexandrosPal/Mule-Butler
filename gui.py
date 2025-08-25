@@ -1,10 +1,9 @@
 import tkinter as tk
 from tkinter import filedialog
-from idlelib.tooltip import Hovertip
 
 from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_unused_properties
-from flows_and_schedulers import stop_schedulers
+from flows_and_schedulers import toggle_schedulers
 from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
 from utils.file_utils import is_valid_mule_project
 
@@ -55,6 +54,7 @@ class MuleButlerApp(tk.Tk):
 
         features = {
             "Flows & Schedulers": [
+                "Start All Schedulers",
                 "Stop All Schedulers"
             ],
             "Environment Properties": [
@@ -75,7 +75,7 @@ class MuleButlerApp(tk.Tk):
                 
             ],
             "CI/CD Helpers": [
-                "Generate Deploy Config"
+                
             ],
             "Development": [
                 "Generate basic project structure (HTTP)"
@@ -121,8 +121,12 @@ class MuleButlerApp(tk.Tk):
             return None
 
         match action_name:
+            case "Start All Schedulers":
+                toggle_schedulers(project_path, "start")
+                self.status_var.set(f"Schedulers stopped in {project_path}")
+
             case "Stop All Schedulers":
-                stop_schedulers(project_path)
+                toggle_schedulers(project_path, "stop")
                 self.status_var.set(f"Schedulers stopped in {project_path}")
                     
             case "Create Env Files":

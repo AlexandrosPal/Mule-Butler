@@ -4,12 +4,6 @@ import xml.etree.ElementTree as ET
 
 def parse_xml(readlines_content):
     xml_string = "".join(readlines_content)
-
-    prefixes = set(re.findall(r"\b(ns\d+):", xml_string))
-    for prefix in prefixes:
-        if f"xmlns:{prefix}=" not in xml_string:
-            xml_string = xml_string.replace("<mule ", f'<mule xmlns:{prefix}="http://www.mulesoft.org/schema/mule/core" ', 1)
-
     root = ET.fromstring(xml_string)
 
     return root
