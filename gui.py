@@ -6,6 +6,7 @@ from envrionment_properties import create_env_files, rename_env_files, compare_e
 from flows_and_schedulers import toggle_schedulers
 from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
 from utils.file_utils import is_valid_mule_project
+from utils.ui_utils import create_pop_up_window, add_popup_window_close_button
 
 
 class MuleButlerApp(tk.Tk):
@@ -205,16 +206,14 @@ class MuleButlerApp(tk.Tk):
 
 
     def open_inconsistencies_popup(self, inconsistencies):
-        popup = tk.Toplevel(self)
-        popup.title("Properties inconsistencies")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected Property Inconsistencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label( frame, text="Detected Property Inconsistencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
 
         for inconsistency in inconsistencies:
             env = list(inconsistency.keys())[0]
 
-            env_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            env_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
             env_frame.pack(fill="x", pady=5)
 
             tk.Label( env_frame, text=f"Env: {env}", font=("Arial", 11, "bold"), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
@@ -222,65 +221,58 @@ class MuleButlerApp(tk.Tk):
             for prop in inconsistency[env]:
                 tk.Label( env_frame, text=f"• {prop}", font=("Arial", 10), bg="white", anchor="w").pack(fill="x", padx=15, pady=1)
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
 
 
     def open_unused_properties_popup(self, unused_properties):
-        popup = tk.Toplevel(self)
-        popup.title("Unused properties")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected unused properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label(frame, text="Detected unused properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
         
-        properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+        properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
         properties_frame.pack(fill="x", pady=5)
 
         for property in unused_properties:
             tk.Label(properties_frame, text=property, font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
 
 
     def open_duplicate_dependencies_popup(self, duplicate_dependencies):
-        popup = tk.Toplevel(self)
-        popup.title("Duplicated dependencies")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected duplicate dependencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label(frame, text="Detected duplicate dependencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
         
-
         for dependency in duplicate_dependencies:
-            properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
             properties_frame.pack(fill="x", pady=5)
 
             tk.Label(properties_frame, text=f"Group ID: {dependency[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
             tk.Label(properties_frame, text=f"Artifact ID: {dependency[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
             tk.Label(properties_frame, text=f"Version: {dependency[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
 
 
     def open_unused_modules_popup(self, unused_modules, module_information_to_ns_map):
-        popup = tk.Toplevel(self)
-        popup.title("Unused modules")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected unused modules", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
-        
+        tk.Label(frame, text="Detected unused modules", 
+                font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
 
         for ns in unused_modules:
             group_id = module_information_to_ns_map[ns]["group_id"]
             artifact_id = module_information_to_ns_map[ns]["artifact_id"]
             version = module_information_to_ns_map[ns]["version"]
 
-            properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
             properties_frame.pack(fill="x", pady=5)
 
             tk.Label(properties_frame, text=f"Group ID: {group_id}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
             tk.Label(properties_frame, text=f"Artifact ID: {artifact_id}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
             tk.Label(properties_frame, text=f"Version: {version}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
 
 
 
