@@ -1,0 +1,44 @@
+# Byte-compiled / optimized / compiled files
+__pycache__/
+*.pyc
+*.pyd
+*.pyo
+*.egg-info/
+.eggs/
+
+# Distribution / packaging
+dist/
+build/
+*.egg
+*.whl
+
+# Virtual environment
+venv/
+env/
+.venv/
+.env/
+
+# IDE-specific files
+.idea/  # IntelliJ IDEA / PyCharm
+.vscode/ # VS Code
+*.iml   # IntelliJ IDEA module file
+.project # Eclipse
+.settings # Eclipse
+
+# OS-specific files
+.DS_Store # macOS
+Thumbs.db # Windows
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Jupyter Notebook files
+.ipynb_checkpoints/
+
+# Database files
+*.sqlite3
+*.db
+
+# Logs
+*.log
