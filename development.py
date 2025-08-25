@@ -175,10 +175,9 @@ def create_munits_global_error_handler(project_path):
 def generate_basic_project_structure_http(project_path):
     import_pom_dependencies(project_path)
     create_env_files(project_path)
-    create_global_file(project_path)                      # get actual files
+    create_global_file(project_path)
     create_common_file(project_path)
     move_main_configuration_to_global(project_path)
-    create_apikit_error_handler(project_path)             # get actual files
+    create_apikit_error_handler(project_path)
     create_munits_apikit_error_handler(project_path)      # get actual files, includes addition of /src/test/resources base folders and empty files
     create_munits_global_error_handler(project_path)      # get actual files, includes addition of /src/test/resources base folders and empty files
-    import_cloudhub_deployment_plugin(project_path)       # get actual files

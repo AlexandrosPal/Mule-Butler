@@ -5,25 +5,44 @@
 			    <extensions>true</extensions>
 			    <configuration>
 			        <cloudhub2Deployment>
-			            <uri>https://anypoint.mulesoft.com</uri>
-			            <provider>MC</provider>
-			            <environment>${environment}</environment>
-			            <target>${targetName}</target>
+			            <uri>https://eu1.anypoint.mulesoft.com</uri>
+						<connectedAppClientId>${connectedAppClientId}</connectedAppClientId>
+						<connectedAppClientSecret>${connectedAppClientSecret}</connectedAppClientSecret>
+						<connectedAppGrantType>client_credentials</connectedAppGrantType>
 			            <muleVersion>${muleVersion}</muleVersion>
-			            <username>${user}</username>
-			            <password>${pass}</password>
-			            <applicationName>${appName}</applicationName>
+						<javaVersion>${javaVersion}</javaVersion>
+			            <releaseChannel>${releaseChannel}</releaseChannel>
+			            <environment>${muleEnv}</environment>
+						<applicationName>${env}-${name}</applicationName>
+			            <target>${target}</target>
+						<provider>MC</provider>
 			            <replicas>${replicas}</replicas>
 			            <vCores>${vcores}</vCores>
 			            <deploymentSettings>
+							<generateDefaultPublicUrl>${generateDefaultPublicUrl}</generateDefaultPublicUrl>
 			                <http>
 			                  <inbound>
-			                    <publicUrl>${publicURL}</publicUrl>
-			                    <forwardSslSession>${sslSession}</forwardSslSession>
 			                    <lastMileSecurity>${lastMileSecurity}</lastMileSecurity>
 			                  </inbound>
 			                </http>
 			            </deploymentSettings>
+						<properties>
+							<http.port>${httpPort}</http.port>
+							<env>${env}</env>
+							<anypoint.platform.base_uri>${anypointPlatformBaseUri}</anypoint.platform.base_uri>
+						</properties>
+						<secureProperties>
+							<encrypt.key>${encrypt.key}</encrypt.key>
+							<anypoint.platform.client_id>${anypointPlatformClientId}</anypoint.platform.client_id>
+							<anypoint.platform.client_secret>${anypointPlatformClientSecret}</anypoint.platform.client_secret>
+						</secureProperties>
+						<integrations>
+							<services>
+								<objectStoreV2>
+									<enabled>${objectStoreEnabled}</enabled>
+								</objectStoreV2>
+							</services>
+						</integrations>
 			        </cloudhub2Deployment>
 			  </configuration>
 			</plugin>

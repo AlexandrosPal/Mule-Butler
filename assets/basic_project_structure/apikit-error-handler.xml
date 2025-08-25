@@ -1,20 +1,37 @@
 <error-handler>
-    <on-error-propagate type="APIKIT:BAD_REQUEST">
-        <flow-ref doc:name="save-apikit-error" doc:id="493e5529-cd65-425d-9658-ddc397067da8" name="save-apikit-error" />
-    </on-error-propagate>
-    <on-error-propagate type="APIKIT:NOT_FOUND">
-        <flow-ref doc:name="save-apikit-error" doc:id="cd782196-328d-423d-be1e-f1088f7212e0" name="save-apikit-error" />
-    </on-error-propagate>
-    <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED">
-        <flow-ref doc:name="save-apikit-error" doc:id="3546c7f8-f572-42fd-9426-e19f7f570ac6" name="save-apikit-error" />
-    </on-error-propagate>
-    <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
-        <flow-ref doc:name="save-apikit-error" doc:id="50507b28-933e-4926-ad2f-56f3453fa731" name="save-apikit-error" />
-    </on-error-propagate>
-    <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
-        <flow-ref doc:name="save-apikit-error" doc:id="58d0b844-0a31-44aa-9f9b-b5158118d4d0" name="save-apikit-error" />
-    </on-error-propagate>
-    <on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
-        <flow-ref doc:name="save-apikit-error" doc:id="4dd46daf-dfb9-4e8d-be78-5bba16f62c70" name="save-apikit-error"/>
-    </on-error-propagate>
-</error-handler>
+		    <on-error-propagate type="APIKIT:BAD_REQUEST">
+		        <set-variable value="#[400]" doc:name="httpStatus" doc:id="0ff97bf7-88ed-4b27-bd08-468b3956d6d9" variableName="httpStatus"/>
+						<flow-ref doc:name="save-apikit-error" doc:id="493e5529-cd65-425d-9658-ddc397067da8" name="save-apikit-error" />
+						<flow-ref doc:name="log-apikit-error" doc:id="26a5358b-183c-4523-8675-1c02aae5e6c7" name="log-apikit-error"/>
+						<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="936587c1-97ff-445a-b5f2-8aae660ee0c5" />
+						<flow-ref doc:name="clear-error-var" doc:id="a6993ff6-4d42-44a1-9c37-40784f12c02e" name="clear-error-var"/>
+		    </on-error-propagate>
+		    <on-error-propagate type="APIKIT:NOT_FOUND">
+						<set-variable value="#[404]" doc:name="httpStatus" doc:id="44a70c2d-04ca-4bd6-a2f8-07b396a12a06" variableName="httpStatus" />
+						<flow-ref doc:name="save-apikit-error" doc:id="39465fb1-5c49-43e8-ac37-d356cae9b4a8" name="save-apikit-error" />
+						<flow-ref doc:name="log-apikit-error" doc:id="ca8acf0c-7a06-4256-b877-45c9cc4f3b9d" name="log-apikit-error" />
+						<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Resource not found"}]' doc:name="error-response" doc:id="2f5de242-b597-4688-8896-68fd10c20932" />
+						<flow-ref doc:name="clear-error-var" doc:id="a6885816-bdb5-48d4-8a99-9c9e81bcdc61" name="clear-error-var" />
+		    </on-error-propagate>
+		    <on-error-propagate type="APIKIT:NOT_ACCEPTABLE">
+						<set-variable value="#[406]" doc:name="httpStatus" doc:id="f912eb98-de8e-453b-bdac-00d66087ea71" variableName="httpStatus" />
+						<flow-ref doc:name="save-apikit-error" doc:id="de6e8ca4-be6a-4854-ac00-993faef58858" name="save-apikit-error" />
+						<flow-ref doc:name="log-apikit-error" doc:id="f425f30b-e1ad-4cdc-9f28-6a21f0f61064" name="log-apikit-error" />
+						<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Not acceptable"}]' doc:name="error-response" doc:id="68725944-5d79-479c-aac6-12490fe0d1fa" />
+						<flow-ref doc:name="clear-error-var" doc:id="75f387f9-d45d-450d-b59a-2ada913f7a20" name="clear-error-var" />
+		    </on-error-propagate>
+					<on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE">
+						<set-variable value="#[415]" doc:name="httpStatus" doc:id="47332544-610f-4c61-be53-46658cd96b61" variableName="httpStatus" />
+						<flow-ref doc:name="save-apikit-error" doc:id="13b1576d-f961-41f3-84cb-7a8448fd82dd" name="save-apikit-error" />
+						<flow-ref doc:name="log-apikit-error" doc:id="8a2dcc3b-c396-46bb-aa9e-58163d4324fb" name="log-apikit-error" />
+						<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Unsupported media type"}]' doc:name="error-response" doc:id="0fc6c00f-a396-4110-99df-fbf9d94d0fcb" />
+						<flow-ref doc:name="clear-error-var" doc:id="4990271f-e956-4cfa-b320-f4404d04ff36" name="clear-error-var" />
+		    </on-error-propagate>
+					<on-error-propagate type="APIKIT:NOT_IMPLEMENTED">
+						<set-variable value="#[501]" doc:name="httpStatus" doc:id="ed59a42c-48e7-4104-89e6-ce3a21e77d36" variableName="httpStatus" />
+						<flow-ref doc:name="save-apikit-error" doc:id="73ef5085-77a5-48d0-883c-19fc941e1677" name="save-apikit-error" />
+						<flow-ref doc:name="log-apikit-error" doc:id="3ddc37f6-3f09-4b87-9dbb-abde5a36aad7" name="log-apikit-error" />
+						<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Not implemented"}]' doc:name="error-response" doc:id="37e45347-e4e2-4856-bc7e-f39a53a06dfc" />
+						<flow-ref doc:name="clear-error-var" doc:id="28502aac-5bd2-4cfe-ae36-cc436693b804" name="clear-error-var" />
+		    </on-error-propagate>
+		</error-handler>

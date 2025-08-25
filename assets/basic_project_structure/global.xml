@@ -12,8 +12,64 @@ http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/sc
 		<secure-properties:encrypt algorithm="Blowfish" />
 	</secure-properties:config>
 	<error-handler name="global-error-handler" doc:id="b5edde7c-385d-43f9-9777-55c049b0d91b" >
-		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="16728351-4638-4def-9a54-7625b6712c9c" type="ANY">
-			<flow-ref doc:name="save-global-error" doc:id="e75a27a2-17e3-4c68-a58a-4472a4b4b1d1" name="save-global-error"/>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="ad5d78c7-9aed-4d90-8132-458eb4f640a3" type="HTTP:BAD_REQUEST">
+			<set-variable value="#[400]" doc:name="httpStatus" doc:id="17165118-874c-458c-ab8b-095cabe3883a" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="0f64a985-8405-490a-bf8a-91f2ea59c15d" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="af8e3381-2802-4403-97c5-3d8185a0b4cf" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="13a77c7f-a5a8-4acc-abe6-9d884aaacf4b" />
+			<flow-ref doc:name="clear-error-var" doc:id="31da6a3c-cdc1-4dfd-869b-2883c9c88ba1" name="clear-error-var" />
 		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="00a5e8e1-4529-456f-88fe-a92f39bf489c" type="HTTP:NOT_FOUND">
+			<set-variable value="#[404]" doc:name="httpStatus" doc:id="8052985b-dd85-4070-8427-8f2e4113ad17" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="a9d3593f-3cb8-40e8-8b9e-50391171c51c" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="948eed50-f2f0-4466-a626-7df3f4ec696a" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="daa9aca0-d471-4542-95a4-f1f57854fcd9" />
+			<flow-ref doc:name="clear-error-var" doc:id="dc631740-646a-498b-abb6-b3c4691eb42d" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="35239556-5937-4e38-baeb-7e15248fd3cc" type="HTTP:FORBIDDEN">
+			<set-variable value="#[403]" doc:name="httpStatus" doc:id="1420dfb8-81b0-40e0-b202-02b85ab11512" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="ec48f6cb-6ccd-4dcf-b5b5-eb6ab95d00c8" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="c1e5a531-eeff-404b-bc31-74abb219724e" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="b2e53666-9d69-409b-a51a-9fe5e77b74c4" />
+			<flow-ref doc:name="clear-error-var" doc:id="e7f44796-9cd3-4332-b3b8-aa5d1af48d3d" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="cd5059b4-bfd0-4b20-85a7-54f397ee0475" type="HTTP:UNAUTHORIZED">
+			<set-variable value="#[401]" doc:name="httpStatus" doc:id="3034f82a-63b4-4e6a-82da-01fd0b1af732" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="7f9fcf2a-e029-47e4-bbd4-51de555ec1da" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="76e83ca4-262b-4b6c-8b0f-766723de3065" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="26e83b84-055e-40c0-9271-bcb775210ffe" />
+			<flow-ref doc:name="clear-error-var" doc:id="fbc490bc-9e9a-4b66-a73d-495a5591c0d3" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="9021ec12-7bba-46cb-9374-1e87ea1d99cf" type="HTTP:INTERNAL_SERVER_ERROR">
+			<set-variable value="#[500]" doc:name="httpStatus" doc:id="3d9afcee-c5ed-4827-98a4-a23d8caac810" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="d7d9ea50-7cc2-445c-ab5c-7d4c22b4b8ba" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="18746c88-fd5c-42b0-963c-253b3e1df5b8" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="0cc95bac-7e04-4210-a1ec-af7d0d1d48d1" />
+			<flow-ref doc:name="clear-error-var" doc:id="628ac483-8612-4b7e-9d43-cc8c5a68da00" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="4b074f37-a273-4742-9cb0-318b0f8ce56b" type="HTTP:CONNECTIVITY">
+			<set-variable value="#[500]" doc:name="httpStatus" doc:id="a7e7dd19-5b60-4001-a112-cdf213d32dd7" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="b94d4dde-568f-4ee9-8a1e-0039f0e23022" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="4e6053d3-1389-4882-823b-c4326c1fd9a4" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="356aba87-f461-4b3e-8bef-f534b3378faf" />
+			<flow-ref doc:name="clear-error-var" doc:id="d3a540c2-e2ed-47ee-8dda-934719693b1d" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="de98fd91-1ee5-45b5-abff-bdb847e12803" type="HTTP:TIMEOUT">
+			<set-variable value="#[503]" doc:name="httpStatus" doc:id="aa778fe0-a024-41be-9097-ffbfd6a72b77" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="6d7fdeb7-1365-4e07-8693-3247cb7e6228" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="2205a513-8bc1-45fb-bd21-49c7a5e918d3" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="9c9e7e6a-2dca-498e-9d3f-84626cbe9297" />
+			<flow-ref doc:name="clear-error-var" doc:id="cfee9c19-a4ea-4838-8a2f-a9fddcc15103" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="16728351-4638-4def-9a54-7625b6712c9c" type="ANY">
+			<set-variable value="#[500]" doc:name="httpStatus" doc:id="7ff683b8-6450-4bfc-b874-75e8d27018c7" variableName="httpStatus" />
+			<flow-ref doc:name="save-global-error" doc:id="ed993b4a-f3ea-4034-9cee-5ad89d39b772" name="save-global-error" />
+			<flow-ref doc:name="log-global-error" doc:id="e784b84c-679b-4b58-a542-75ca7a57481b" name="log-global-error" />
+			<set-payload value='#[%dw 2.0 output application/json --- vars.errorPayload default {message: "Bad Request"}]' doc:name="error-response" doc:id="bfaf15be-7ce0-4e80-8cdd-ccd85358363e" />
+			<flow-ref doc:name="clear-error-var" doc:id="79a21924-d0ee-4878-b848-6e1dfa0e00ad" name="clear-error-var" />
+		</on-error-continue>
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="04f96bc6-e760-4420-b7b0-d38acb84bb6f" >
+			<logger level="INFO" doc:name="Log: Internal Server Error" doc:id="09e299f5-1179-45e7-8832-e518641b55c7" message="An unhandled internal server error has occured"/>
+		</on-error-propagate>
 	</error-handler>
 </mule>
