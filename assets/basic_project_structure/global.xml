@@ -11,6 +11,7 @@ http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/sc
 	<secure-properties:config name="Secure_Properties_Config" doc:name="Secure Properties Config" doc:id="54e45d05-1f37-4108-b5ae-afde72d6380c" file="${env}\\${env}-sec-config.properties" key="${encrypt.key}" >
 		<secure-properties:encrypt algorithm="Blowfish" />
 	</secure-properties:config>
+	<configuration doc:name="Configuration" doc:id="1a971b13-04ef-4b69-9871-04ddd5979c98" defaultErrorHandler-ref="global-error-handler" />
 	<error-handler name="global-error-handler" doc:id="b5edde7c-385d-43f9-9777-55c049b0d91b" >
 		<on-error-continue enableNotifications="true" logException="true" doc:name="On Error Continue" doc:id="ad5d78c7-9aed-4d90-8132-458eb4f640a3" type="HTTP:BAD_REQUEST">
 			<set-variable value="#[400]" doc:name="httpStatus" doc:id="17165118-874c-458c-ab8b-095cabe3883a" variableName="httpStatus" />
