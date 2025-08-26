@@ -86,6 +86,23 @@ def compare_env_files(project_path):
     return inconsistencies
 
 
+def check_duplicate_properties(project_path):
+    all_properties_object = extract_all_properties(project_path)
+
+    duplicate_properties = set()
+    for env, files in all_properties_object.items():
+        for file, properties in files.items():
+            seen = set()
+            for property in properties:
+                if property in seen:
+                    property_tuple = (env, file, property)
+                    duplicate_properties.add(property_tuple)
+                else:
+                    seen.add(property)
+
+    return duplicate_properties
+
+
 def check_unused_properties(project_path):
     xml_files = get_all_xml_files(project_path)
 

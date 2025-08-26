@@ -23,7 +23,7 @@ def import_pom_dependencies(project_path):
 
 def move_main_configuration_to_global(project_path):
     app_name = project_path.split("/")[-1]
-    main_file_path = f"{project_path}/src/main/mule/{app_name}.xml"
+    main_file_path = f"{project_path}/src/main/mule/{app_name.replace("-api", "")}.xml"
 
     with open(main_file_path, "r") as main_file:
         parsed_xml = main_file.read()
@@ -38,19 +38,19 @@ def move_main_configuration_to_global(project_path):
 
         listener_config_port_pattern = r"port=\"[^\"]*\""
         listener_config_port_match = [match for match in re.findall(listener_config_port_pattern, listener_config_match)]
-        listener_config_port = "port=\"${https.port}\""
+        listener_config_port = "port=\"${https.port}\" "
 
         listener_config_basepath_pattern = r"basePath=\"[^\"]*\""
         listener_config_basepath_match = [match for match in re.findall(listener_config_basepath_pattern, listener_config_match)]
-        listener_config_basepath = "basePath=\"${https.basepath}\""
+        listener_config_basepath = "basePath=\"${https.basepath}\" "
 
         listener_config_read_timeout_pattern = r"readTimeout=\"[^\"]*\""
         listener_config_read_timeout_match = [match for match in re.findall(listener_config_read_timeout_pattern, listener_config_match)]
-        listener_config_read_timeout = "readTimeout=\"${https.read.timeout}\""
+        listener_config_read_timeout = "readTimeout=\"${https.read.timeout}\" "
 
         listener_config_idle_timeout_pattern = r"connectionIdleTimeout=\"[^\"]*\""
         listener_config_idle_timeout_match = [match for match in re.findall(listener_config_idle_timeout_pattern, listener_config_match)]
-        listener_config_idle_timeout = "connectionIdleTimeout=\"${https.connectioin.idle.timeout}\""
+        listener_config_idle_timeout = "connectionIdleTimeout=\"${https.connectioin.idle.timeout}\" "
 
         if listener_config_port_match:
             listener_config_port_match = listener_config_port_match[0]
@@ -136,7 +136,7 @@ def create_apikit_error_handler(project_path):
     apikit_error_handler_file_content = get_project_structure_asset_file(apikit_error_handler_file_name)
 
     app_name = project_path.split("/")[-1]
-    main_file_path = f"{project_path}/src/main/mule/{app_name}.xml"
+    main_file_path = f"{project_path}/src/main/mule/{app_name.replace("-api", "")}.xml"
     with open(main_file_path, "r") as main_file:
         parsed_xml = main_file.read()
 

@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import filedialog
 
 from development import generate_basic_project_structure_http
-from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_unused_properties
+from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties
 from flows_and_schedulers import toggle_schedulers
 from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
 from utils.file_utils import is_valid_mule_project
@@ -63,7 +63,9 @@ class MuleButlerApp(tk.Tk):
                 "Create Env Files",
                 "Rename Env Files",
                 "Compare Env Files",
-                "Check Unused Properties"
+                "Check Duplicate Properties",
+                "Check Unused Properties",
+                "Check Unknown Properties References"
             ],
             "Git Processes": [
                 
@@ -146,6 +148,14 @@ class MuleButlerApp(tk.Tk):
                 else:
                     self.status_var.set(f"All properties are aligned")
 
+            case "Check Duplicate Properties":
+                duplicate_properties = check_duplicate_properties(project_path)
+
+                if duplicate_properties:
+                    self.open_duplicate_properties_popup(duplicate_properties)
+                else:
+                    self.status_var.set(f"All properties are unique")
+
             case "Check Unused Properties":
                 unused_properties = check_unused_properties(project_path)
                 
@@ -225,6 +235,22 @@ class MuleButlerApp(tk.Tk):
         add_popup_window_close_button(popup, frame)
 
 
+    def open_duplicate_properties_popup(self, duplicate_properties):
+        popup, frame = create_pop_up_window(self)
+
+        tk.Label( frame, text="Detected duplicate properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+
+        for property in duplicate_properties:
+            property_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
+            property_frame.pack(fill="x", pady=5)
+
+            tk.Label(property_frame, text=f"Environment: {property[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(property_frame, text=f"File: {property[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(property_frame, text=f"Property: {property[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        add_popup_window_close_button(popup, frame)
+
+
     def open_unused_properties_popup(self, unused_properties):
         popup, frame = create_pop_up_window(self)
 
@@ -245,12 +271,12 @@ class MuleButlerApp(tk.Tk):
         tk.Label(frame, text="Detected duplicate dependencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
         
         for dependency in duplicate_dependencies:
-            properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
-            properties_frame.pack(fill="x", pady=5)
+            dependency_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
+            dependency_frame.pack(fill="x", pady=5)
 
-            tk.Label(properties_frame, text=f"Group ID: {dependency[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
-            tk.Label(properties_frame, text=f"Artifact ID: {dependency[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
-            tk.Label(properties_frame, text=f"Version: {dependency[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(dependency_frame, text=f"Group ID: {dependency[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(dependency_frame, text=f"Artifact ID: {dependency[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(dependency_frame, text=f"Version: {dependency[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
         add_popup_window_close_button(popup, frame)
 
