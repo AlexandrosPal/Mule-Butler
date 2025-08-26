@@ -17,6 +17,7 @@ class MuleButlerApp(tk.Tk):
         self.title("Mule Butler")
         self.geometry("550x750")
         self.configure(bg="#f5f5f5")
+        self.iconbitmap("assets/logo.ico")
 
         # Variables
         self.project_path_var = tk.StringVar()
