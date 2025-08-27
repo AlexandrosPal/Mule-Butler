@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import filedialog
 
 from development import generate_basic_project_structure_http
-from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties
+from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
 from flows_and_schedulers import toggle_schedulers
 from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
 from utils.file_utils import is_valid_mule_project
@@ -71,6 +71,8 @@ class MuleButlerApp(tk.Tk):
                 
             ],
             "POM Tools": [
+                "Version Bumper Minor",
+                "Version Bumper Patch",
                 "Insert CloudHub 2.0 Plugin",
                 "Check Duplicate Dependencies",
                 "Check Unused Modules"
@@ -146,7 +148,7 @@ class MuleButlerApp(tk.Tk):
                 if inconsistencies:
                     self.open_inconsistencies_popup(inconsistencies)
                 else:
-                    self.status_var.set(f"All properties are aligned")
+                    self.status_var.set("All properties are aligned")
 
             case "Check Duplicate Properties":
                 duplicate_properties = check_duplicate_properties(project_path)
@@ -154,7 +156,7 @@ class MuleButlerApp(tk.Tk):
                 if duplicate_properties:
                     self.open_duplicate_properties_popup(duplicate_properties)
                 else:
-                    self.status_var.set(f"All properties are unique")
+                    self.status_var.set("All properties are unique")
 
             case "Check Unused Properties":
                 unused_properties = check_unused_properties(project_path)
@@ -162,7 +164,15 @@ class MuleButlerApp(tk.Tk):
                 if unused_properties:
                     self.open_unused_properties_popup(unused_properties)
                 else:
-                    self.status_var.set(f"All properties are in use")
+                    self.status_var.set("All properties are in use")
+
+            case "Check Unknown Properties References":
+                unknown_properties_references = check_unknown_properties_references(project_path)
+
+                if unknown_properties_references:
+                    self.open_unknown_properties_references_popup(unknown_properties_references)
+                else:
+                    self.status_var.set("All properties references are valid")
 
             case "Insert CloudHub 2.0 Plugin":
                 import_cloudhub_deployment_plugin(project_path)
@@ -260,6 +270,20 @@ class MuleButlerApp(tk.Tk):
         properties_frame.pack(fill="x", pady=5)
 
         for property in unused_properties:
+            tk.Label(properties_frame, text=property, font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        add_popup_window_close_button(popup, frame)
+
+
+    def open_unknown_properties_references_popup(self, unknown_properties_references):
+        popup, frame = create_pop_up_window(self)
+
+        tk.Label(frame, text="Detected unknown_properties_references", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+
+        properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
+        properties_frame.pack(fill="x", pady=5)
+
+        for property in unknown_properties_references:
             tk.Label(properties_frame, text=property, font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
         add_popup_window_close_button(popup, frame)

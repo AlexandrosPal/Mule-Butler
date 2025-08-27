@@ -11,10 +11,10 @@ def create_env_files(project_path):
         properties_file_name = f"{folder}-config.properties"
         secure_properties_file_name = f"{folder}-sec-config.properties"
 
-        with open("assets/config.properties", "r") as file:
+        with open("assets/basic_project_structure/config.properties", "r") as file:
             properties_file_content = file.read()
         
-        with open("assets/sec-config.properties", "r") as file:
+        with open("assets/basic_project_structure/sec-config.properties", "r") as file:
             secure_properties_file_content = file.read()
 
         if properties_file_name not in files:
@@ -130,3 +130,31 @@ def check_unused_properties(project_path):
     unused_properties = list({property: count for property, count in reference_tracker.items() if count == 0}.keys())
     
     return unused_properties
+
+
+def check_unknown_properties_references(project_path):
+    xml_files = get_all_xml_files(project_path)
+
+    properties = extract_all_properties(project_path)
+    envs = list(properties.keys())
+    base_env = envs[0]
+    base_config_public = properties[base_env]["public"]
+    base_config_secure = list(map(lambda property: f"secure::{property}", properties[base_env]["secure"]))
+
+    reference_tracker = {}
+    unknown_properties_references = set()
+    all_properties = base_config_public + base_config_secure
+    for property in all_properties:
+        reference_tracker[property] = 0
+    
+    for file in xml_files:
+        with open(file, "r") as xml:
+            parsed_xml = xml.read()
+            pattern = r"\$\{([^}]+)\}|p\('([^']+)'\)"
+
+            referenced_properties = properties = [match[0] or match[1] for match in re.findall(pattern, parsed_xml)]
+            for property in referenced_properties:
+                if property not in reference_tracker:
+                    unknown_properties_references.add(property)
+    
+    return unknown_properties_references
