@@ -5,6 +5,32 @@ from utils.module_utils import retrieve_module_namespace, get_saved_modules_name
 from utils.pom_utils import get_pom_file, get_pom_dependencies, get_pom_plugins
 
 
+def bump_pom_version(project_path, section):
+    with open(f"{project_path}/pom.xml", "r") as raw_pom:
+        parsed_pom = raw_pom.read()
+
+    pom_version_pattern = r"<project[\s\S]*?<version>([^<]+)<\/version>\s*<packaging>"
+    pom_version_matches = [match for match in re.findall(pom_version_pattern, parsed_pom)]
+
+    if pom_version_matches:
+        pom_version_matches = pom_version_matches[0]
+
+        pom_version = pom_version_matches \
+            .replace("-SNAPSHOT", "") \
+            .split(".")
+        
+        if section == "minor":
+            pom_version[1] = str(int(pom_version[1]) + 1)
+        elif section == "patch":
+            pom_version[2] = str(int(pom_version[2]) + 1)
+        pom_version = ".".join(pom_version)
+
+        parsed_pom = parsed_pom.replace(pom_version_matches, pom_version)
+
+        with open(f"{project_path}/pom.xml", "w") as pom_file:
+            pom_file.write(parsed_pom)
+
+
 def import_cloudhub_deployment_plugin(project_path):
     pom_file = get_pom_file(project_path)
     existing_plugins, ns = get_pom_plugins(pom_file)
