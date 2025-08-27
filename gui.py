@@ -4,7 +4,7 @@ from tkinter import filedialog
 from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
 from flows_and_schedulers import toggle_schedulers
-from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
+from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
 from utils.file_utils import is_valid_mule_project
 from utils.ui_utils import create_pop_up_window, add_popup_window_close_button
 
@@ -173,6 +173,14 @@ class MuleButlerApp(tk.Tk):
                     self.open_unknown_properties_references_popup(unknown_properties_references)
                 else:
                     self.status_var.set("All properties references are valid")
+
+            case "Version Bumper Minor":
+                bump_pom_version(project_path, "minor")
+                self.status_var.set("Minor POM version bumped")
+            
+            case "Version Bumper Patch":
+                bump_pom_version(project_path, "patch")
+                self.status_var.set("Minor POM version bumped")
 
             case "Insert CloudHub 2.0 Plugin":
                 import_cloudhub_deployment_plugin(project_path)
