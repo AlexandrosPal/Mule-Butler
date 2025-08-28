@@ -8,7 +8,7 @@ from utils.pom_utils import get_pom_file, get_pom_dependencies, add_pom_dependen
     
 
 def import_pom_dependencies(project_path):
-    pom_file = get_pom_file(project_path)
+    pom_file = get_pom_file(project_path, format="xml")
     existing_dependencies, ns = get_pom_dependencies(pom_file)
 
     standard_dependencies = json.loads(get_project_structure_asset_file("standard-dependencies.json"))

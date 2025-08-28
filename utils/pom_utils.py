@@ -3,13 +3,18 @@ import xml.etree.ElementTree as ET
 from utils.file_utils import parse_xml
 
 
-def get_pom_file(project_path):
+def get_pom_file(project_path, format="raw"):
     with open(f"{project_path}/pom.xml") as pom_file:
-        xml_content = pom_file.readlines()
+        if format == "xml":
+            xml_content = pom_file.readlines()
+            parsed_xml = parse_xml(xml_content)
+            
+            return parsed_xml
+        
+        if format == "raw":
+            pom_content = pom_file.read()
 
-        parsed_xml = parse_xml(xml_content)
-
-        return parsed_xml
+            return pom_content
     
 
 def get_pom_dependencies(pom_file):
