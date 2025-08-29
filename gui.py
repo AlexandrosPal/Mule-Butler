@@ -5,6 +5,7 @@ from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
 from flows_and_schedulers import toggle_schedulers
 from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
+from postman import add_endpoints
 from utils.file_utils import is_valid_mule_project
 from utils.ui_utils import create_pop_up_window, add_popup_window_close_button
 
@@ -78,6 +79,9 @@ class MuleButlerApp(tk.Tk):
                 "Check Duplicate Dependencies",
                 "Check Unused Modules"
             ],
+            "Postman Tools": [
+                "Import Endpoints to Collection"
+            ],
             "Validation & Reports": [
                 
             ],
@@ -123,7 +127,7 @@ class MuleButlerApp(tk.Tk):
     def run_action(self, action_name):
         project_path = self.project_path_var.get()
 
-        if not project_path:
+        if not project_path and action_name != "Import Endpoints to Collection":
             self.status_var.set("Please select a project folder first.")
             return None
 
@@ -202,6 +206,9 @@ class MuleButlerApp(tk.Tk):
                     self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
                 else:
                     self.status_var.set(f"All modules are used")
+
+            case "Import Endpoints to Collection":
+                self.open_import_endpoints_to_collection_popup()
 
             case "Generate basic project structure (HTTP)":
                 generate_basic_project_structure_http(project_path)
@@ -333,6 +340,68 @@ class MuleButlerApp(tk.Tk):
             tk.Label(properties_frame, text=f"Version: {version}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
         add_popup_window_close_button(popup, frame)
+
+
+    def open_import_endpoints_to_collection_popup(self):
+        def select_collection():
+            collection = filedialog.askopenfilename(
+                title="Select JSON file",
+                filetypes=[("JSON files", "*.json"), ("All files", "*.*")]
+            )
+            if collection:
+                selected_collection_label_text.set(f"Selected: {collection}")
+                selected_collection_path.set(collection)
+
+        def select_csv():
+            csv = filedialog.askopenfilename(
+                title="Select CSV file",
+                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+            )
+            if csv:
+                selected_csv_label_text.set(f"Selected: {csv}")
+                selected_csv_path.set(csv)
+
+        selected_collection_label_text = tk.StringVar(value="No collection selected")
+        selected_csv_label_text = tk.StringVar(value="No csv selected")
+        selected_collection_path = tk.StringVar(value="")
+        selected_csv_path = tk.StringVar(value="")
+
+        popup, frame = create_pop_up_window(self)
+
+        tk.Label(
+            frame, text="Import Endpoints to Collection", 
+            font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333"
+        ).pack(anchor="w", pady=(0, 10))
+        
+        tk.Label(
+            frame, textvariable=selected_collection_label_text, 
+            font=("Arial", 11), bg="#f5f5f5", fg="#333",
+            anchor="w", justify="left", wraplength=350
+        ).pack(fill="x", pady=(0, 15))
+        
+        tk.Button(
+            frame, text="Select an exported collection", command=select_collection,
+            bg="#4CAF50", fg="white"
+        ).pack(pady=(0, 15))
+
+        tk.Label(
+            frame, textvariable=selected_csv_label_text, 
+            font=("Arial", 11), bg="#f5f5f5", fg="#333",
+            anchor="w", justify="left", wraplength=350
+        ).pack(fill="x", pady=(0, 20))
+        
+        tk.Button(
+            frame, text="Select a csv", command=select_csv,
+            bg="#4CAF50", fg="white"
+        ).pack(pady=(0, 25))
+
+        tk.Button(
+            frame, text="Import endpoints", command=lambda: add_endpoints(selected_collection_path.get(), selected_csv_path.get()),
+            bg="#4CAF50", fg="white"
+        ).pack(pady=(0, 25))
+
+        add_popup_window_close_button(popup, frame)
+
 
 
 

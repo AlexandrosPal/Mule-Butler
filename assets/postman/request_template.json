@@ -1,0 +1,187 @@
+{
+    "name": "",
+    "item": [
+        {
+            "name": "200 - Valid Request",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 200\", function () {\r",
+                            "    pm.response.to.have.status(200);\r",
+                            "})\r",
+                            "\r",
+                            "pm.test(\"Success response has required fields\", function () {\r",
+                            "    const jsonData = pm.response.json();\r",
+                            "\r",
+                            "    pm.expect(jsonData).to.have.property(\"message\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"correlationId\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"timestamp\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"response\");\r",
+                            "})"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {}
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "x-client-num",
+                        "value": "",
+                        "type": "text"
+                    },
+                    {
+                        "key": "x-client-secret",
+                        "value": "",
+                        "type": "text"
+                    },
+                    {
+                        "key": "x-correlation-id",
+                        "value": "{{$randomUUID}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "",
+                    "protocol": "",
+                    "host": [
+                        
+                    ],
+                    "port": "",
+                    "path": [
+                        "api",
+                        "v1"
+                        
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "404 - Not Found",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 404\", function () {\r",
+                            "    pm.response.to.have.status(404);\r",
+                            "})\r",
+                            "\r",
+                            "pm.test(\"Error response has required fields\", function () {\r",
+                            "    const jsonData = pm.response.json();\r",
+                            "\r",
+                            "    pm.expect(jsonData).to.have.property(\"errorCode\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"error\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"correlationId\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"timestamp\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"source\");\r",
+                            "})"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {}
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "x-client-num",
+                        "value": "",
+                        "type": "text"
+                    },
+                    {
+                        "key": "x-client-secret",
+                        "value": "",
+                        "type": "text"
+                    },
+                    {
+                        "key": "x-correlation-id",
+                        "value": "{{$randomUUID}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "",
+                    "protocol": "",
+                    "host": [
+                        
+                    ],
+                    "port": "",
+                    "path": [
+                        "api",
+                        "v1"
+                        
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "406 - Not Acceptable",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "pm.test(\"Status code is 406\", function () {\r",
+                            "    pm.response.to.have.status(406);\r",
+                            "})\r",
+                            "\r",
+                            "pm.test(\"Error response has required fields\", function () {\r",
+                            "    const jsonData = pm.response.json();\r",
+                            "\r",
+                            "    pm.expect(jsonData).to.have.property(\"errorCode\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"error\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"correlationId\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"timestamp\");\r",
+                            "    pm.expect(jsonData).to.have.property(\"source\");\r",
+                            "})"
+                        ],
+                        "type": "text/javascript",
+                        "packages": {}
+                    }
+                }
+            ],
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "x-client-num",
+                        "value": "",
+                        "type": "text"
+                    },
+                    {
+                        "key": "x-client-secret",
+                        "value": "",
+                        "type": "text"
+                    },
+                    {
+                        "key": "x-correlation-id",
+                        "value": "{{$randomUUID}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "",
+                    "protocol": "",
+                    "host": [
+                        
+                    ],
+                    "port": "",
+                    "path": [
+                        "api",
+                        "v1"
+                        
+                    ]
+                }
+            },
+            "response": []
+        }
+    ]
+}
