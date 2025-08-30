@@ -1,0 +1,124 @@
+[
+    {
+        "name": "400 - Bad Request",
+        "event": [
+            {
+                "listen": "test",
+                "script": {
+                    "exec": [
+                        "pm.test(\"Status code is 400\", function () {\r",
+                        "    pm.response.to.have.status(400);\r",
+                        "})\r",
+                        "\r",
+                        "pm.test(\"Error response has required fields\", function () {\r",
+                        "    const jsonData = pm.response.json();\r",
+                        "\r",
+                        "    pm.expect(jsonData).to.have.property(\"errorCode\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"error\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"correlationId\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"timestamp\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"source\");\r",
+                        "})"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                }
+            }
+        ],
+        "request": {
+            "method": "",
+            "header": [
+                {
+                    "key": "x-client-num",
+                    "value": "",
+                    "type": "text"
+                },
+                {
+                    "key": "x-client-secret",
+                    "value": "",
+                    "type": "text"
+                },
+                {
+                    "key": "x-correlation-id",
+                    "value": "{{$randomUUID}}",
+                    "type": "text"
+                }
+            ],
+            "url": {
+                "raw": "",
+                "protocol": "",
+                "host": [
+                    
+                ],
+                "port": "",
+                "path": [
+                    "api",
+                    "v1"
+                    
+                ]
+            }
+        },
+        "response": []
+    },
+    {
+        "name": "415 - Unsupported Media Type",
+        "event": [
+            {
+                "listen": "test",
+                "script": {
+                    "exec": [
+                        "pm.test(\"Status code is 415\", function () {\r",
+                        "    pm.response.to.have.status(415);\r",
+                        "})\r",
+                        "\r",
+                        "pm.test(\"Error response has required fields\", function () {\r",
+                        "    const jsonData = pm.response.json();\r",
+                        "\r",
+                        "    pm.expect(jsonData).to.have.property(\"errorCode\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"error\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"correlationId\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"timestamp\");\r",
+                        "    pm.expect(jsonData).to.have.property(\"source\");\r",
+                        "})"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {}
+                }
+            }
+        ],
+        "request": {
+            "method": "",
+            "header": [
+                {
+                    "key": "x-client-num",
+                    "value": "",
+                    "type": "text"
+                },
+                {
+                    "key": "x-client-secret",
+                    "value": "",
+                    "type": "text"
+                },
+                {
+                    "key": "x-correlation-id",
+                    "value": "{{$randomUUID}}",
+                    "type": "text"
+                }
+            ],
+            "url": {
+                "raw": "",
+                "protocol": "",
+                "host": [
+                    
+                ],
+                "port": "",
+                "path": [
+                    "api",
+                    "v1"
+                    
+                ]
+            }
+        },
+        "response": []
+    }
+]

@@ -5,8 +5,33 @@ from utils.module_utils import retrieve_module_namespace, get_saved_modules_name
 from utils.pom_utils import get_pom_file, get_pom_dependencies, get_pom_plugins
 
 
+def bump_pom_version(project_path, section):
+    parsed_pom = get_pom_file(project_path, format="raw")
+
+    pom_version_pattern = r"<project[\s\S]*?<version>([^<]+)<\/version>\s*<packaging>"
+    pom_version_matches = [match for match in re.findall(pom_version_pattern, parsed_pom)]
+
+    if pom_version_matches:
+        pom_version_matches = pom_version_matches[0]
+
+        pom_version = pom_version_matches \
+            .replace("-SNAPSHOT", "") \
+            .split(".")
+        
+        if section == "minor":
+            pom_version[1] = str(int(pom_version[1]) + 1)
+        elif section == "patch":
+            pom_version[2] = str(int(pom_version[2]) + 1)
+        pom_version = ".".join(pom_version)
+
+        parsed_pom = parsed_pom.replace(pom_version_matches, pom_version)
+
+        with open(f"{project_path}/pom.xml", "w") as pom_file:
+            pom_file.write(parsed_pom)
+
+
 def import_cloudhub_deployment_plugin(project_path):
-    pom_file = get_pom_file(project_path)
+    pom_file = get_pom_file(project_path, format="xml")
     existing_plugins, ns = get_pom_plugins(pom_file)
     mule_maven_plugin_artifact_id = "mule-maven-plugin"
 
@@ -14,26 +39,24 @@ def import_cloudhub_deployment_plugin(project_path):
 
     existing_plugins_artifact_ids = [plugin.find("m:artifactId", ns).text for plugin in existing_plugins]
 
-    with open(f"{project_path}/pom.xml", "r") as raw_pom:
-        parsed_pom = raw_pom.read()
-        
-        if mule_maven_plugin_artifact_id in existing_plugins_artifact_ids:
-            mule_maven_plugin_pattern = r"<plugin>\s*<groupId>org\.mule\.tools\.maven<\/groupId>\s*<artifactId>mule-maven-plugin<\/artifactId>[\s\S]*?<\/plugin>"
-            mule_maven_plugin_matches = [match for match in re.findall(mule_maven_plugin_pattern, parsed_pom)]
+    parsed_pom = get_pom_file(project_path, format="raw")
+    if mule_maven_plugin_artifact_id in existing_plugins_artifact_ids:
+        mule_maven_plugin_pattern = r"<plugin>\s*<groupId>org\.mule\.tools\.maven<\/groupId>\s*<artifactId>mule-maven-plugin<\/artifactId>[\s\S]*?<\/plugin>"
+        mule_maven_plugin_matches = [match for match in re.findall(mule_maven_plugin_pattern, parsed_pom)]
 
-            if mule_maven_plugin_matches:
-                mule_maven_plugin_matches = mule_maven_plugin_matches[0]
-                parsed_pom = parsed_pom.replace(mule_maven_plugin_matches, mule_maven_plugin)
+        if mule_maven_plugin_matches:
+            mule_maven_plugin_matches = mule_maven_plugin_matches[0]
+            parsed_pom = parsed_pom.replace(mule_maven_plugin_matches, mule_maven_plugin)
 
-        else:
-           parsed_pom = parsed_pom.replace("<plugins>", f"<plugins>\n            {mule_maven_plugin}")
+    else:
+        parsed_pom = parsed_pom.replace("<plugins>", f"<plugins>\n            {mule_maven_plugin}")
     
     with open(f"{project_path}/pom.xml", "w") as pom_file:
         pom_file.write(parsed_pom)
 
 
 def check_duplicate_dependencies(project_path):
-    parsed_pom = get_pom_file(project_path)
+    parsed_pom = get_pom_file(project_path, format="xml")
 
     ns = {"m": "http://maven.apache.org/POM/4.0.0"}
     dependency_elements = parsed_pom.findall("m:dependencies/m:dependency", ns)
@@ -60,7 +83,7 @@ def check_duplicate_dependencies(project_path):
 
 
 def check_unused_modules(project_path):
-    parsed_pom = get_pom_file(project_path)
+    parsed_pom = get_pom_file(project_path, format="xml")
 
     saved_namespaces = get_saved_modules_namespaces()
 

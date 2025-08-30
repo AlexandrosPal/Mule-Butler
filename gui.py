@@ -1,11 +1,15 @@
+import json
 import tkinter as tk
 from tkinter import filedialog
+from PIL import Image, ImageTk
 
 from development import generate_basic_project_structure_http
-from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_unused_properties
+from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
 from flows_and_schedulers import toggle_schedulers
-from pom_tools import import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
+from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
+from postman import add_endpoints
 from utils.file_utils import is_valid_mule_project
+from utils.ui_utils import create_pop_up_window, add_popup_window_close_button
 
 
 class MuleButlerApp(tk.Tk):
@@ -14,8 +18,10 @@ class MuleButlerApp(tk.Tk):
 
         # Window settings
         self.title("Mule Butler")
-        self.geometry("550x750")
+        self.geometry("550x830")
+        self.tk.call('tk', 'scaling', 1.2)
         self.configure(bg="#f5f5f5")
+        self.iconbitmap("assets/logo.ico")
 
         # Variables
         self.project_path_var = tk.StringVar()
@@ -25,6 +31,7 @@ class MuleButlerApp(tk.Tk):
         self.create_title()
         self.create_project_selector()
         self.create_feature_buttons()
+        self.place_logo()
         self.create_status_bar()
 
     # ---------- UI Sections ----------
@@ -58,24 +65,18 @@ class MuleButlerApp(tk.Tk):
                 "Stop All Schedulers"
             ],
             "Environment Properties": [
-                "Create Env Files",
                 "Rename Env Files",
                 "Compare Env Files",
-                "Check Unused Properties"
-            ],
-            "Git Processes": [
-                
+                "Check Duplicate Properties",
+                "Check Unused Properties",
+                "Check Unknown Properties References"
             ],
             "POM Tools": [
-                "Insert CloudHub 2.0 Plugin",
                 "Check Duplicate Dependencies",
                 "Check Unused Modules"
             ],
-            "Validation & Reports": [
-                
-            ],
-            "CI/CD Helpers": [
-                
+            "Postman Tools": [
+                "Import Endpoints to Collection"
             ],
             "Development": [
                 "Generate basic project structure (HTTP)"
@@ -94,6 +95,14 @@ class MuleButlerApp(tk.Tk):
                     command=lambda a=action: self.run_action(a),
                     bg="#2196F3", fg="white"
                 ).pack(pady=2)
+
+
+    def place_logo(self):
+        image = Image.open("assets/logo.png")
+        resized = image.resize((100, 100), Image.LANCZOS)
+        self.logo = ImageTk.PhotoImage(resized)
+        label = tk.Label(self, image=self.logo, bg=self['bg'])
+        label.pack(pady=5)
 
 
     def create_status_bar(self):
@@ -116,7 +125,7 @@ class MuleButlerApp(tk.Tk):
     def run_action(self, action_name):
         project_path = self.project_path_var.get()
 
-        if not project_path:
+        if not project_path and action_name != "Import Endpoints to Collection":
             self.status_var.set("Please select a project folder first.")
             return None
 
@@ -142,7 +151,15 @@ class MuleButlerApp(tk.Tk):
                 if inconsistencies:
                     self.open_inconsistencies_popup(inconsistencies)
                 else:
-                    self.status_var.set(f"All properties are aligned")
+                    self.status_var.set("All properties are aligned")
+
+            case "Check Duplicate Properties":
+                duplicate_properties = check_duplicate_properties(project_path)
+
+                if duplicate_properties:
+                    self.open_duplicate_properties_popup(duplicate_properties)
+                else:
+                    self.status_var.set("All properties are unique")
 
             case "Check Unused Properties":
                 unused_properties = check_unused_properties(project_path)
@@ -150,7 +167,23 @@ class MuleButlerApp(tk.Tk):
                 if unused_properties:
                     self.open_unused_properties_popup(unused_properties)
                 else:
-                    self.status_var.set(f"All properties are in use")
+                    self.status_var.set("All properties are in use")
+
+            case "Check Unknown Properties References":
+                unknown_properties_references = check_unknown_properties_references(project_path)
+
+                if unknown_properties_references:
+                    self.open_unknown_properties_references_popup(unknown_properties_references)
+                else:
+                    self.status_var.set("All properties references are valid")
+
+            case "Version Bumper Minor":
+                bump_pom_version(project_path, "minor")
+                self.status_var.set("Minor POM version bumped")
+            
+            case "Version Bumper Patch":
+                bump_pom_version(project_path, "patch")
+                self.status_var.set("Minor POM version bumped")
 
             case "Insert CloudHub 2.0 Plugin":
                 import_cloudhub_deployment_plugin(project_path)
@@ -171,6 +204,9 @@ class MuleButlerApp(tk.Tk):
                     self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
                 else:
                     self.status_var.set(f"All modules are used")
+
+            case "Import Endpoints to Collection":
+                self.open_import_endpoints_to_collection_popup()
 
             case "Generate basic project structure (HTTP)":
                 generate_basic_project_structure_http(project_path)
@@ -205,16 +241,14 @@ class MuleButlerApp(tk.Tk):
 
 
     def open_inconsistencies_popup(self, inconsistencies):
-        popup = tk.Toplevel(self)
-        popup.title("Properties inconsistencies")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected Property Inconsistencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label( frame, text="Detected Property Inconsistencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
 
         for inconsistency in inconsistencies:
             env = list(inconsistency.keys())[0]
 
-            env_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            env_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
             env_frame.pack(fill="x", pady=5)
 
             tk.Label( env_frame, text=f"Env: {env}", font=("Arial", 11, "bold"), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
@@ -222,65 +256,161 @@ class MuleButlerApp(tk.Tk):
             for prop in inconsistency[env]:
                 tk.Label( env_frame, text=f"• {prop}", font=("Arial", 10), bg="white", anchor="w").pack(fill="x", padx=15, pady=1)
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
+
+
+    def open_duplicate_properties_popup(self, duplicate_properties):
+        popup, frame = create_pop_up_window(self)
+
+        tk.Label( frame, text="Detected duplicate properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+
+        for property in duplicate_properties:
+            property_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
+            property_frame.pack(fill="x", pady=5)
+
+            tk.Label(property_frame, text=f"Environment: {property[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(property_frame, text=f"File: {property[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(property_frame, text=f"Property: {property[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        add_popup_window_close_button(popup, frame)
 
 
     def open_unused_properties_popup(self, unused_properties):
-        popup = tk.Toplevel(self)
-        popup.title("Unused properties")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected unused properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label(frame, text="Detected unused properties", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
         
-        properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+        properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
         properties_frame.pack(fill="x", pady=5)
 
         for property in unused_properties:
             tk.Label(properties_frame, text=property, font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
+
+
+    def open_unknown_properties_references_popup(self, unknown_properties_references):
+        popup, frame = create_pop_up_window(self)
+
+        tk.Label(frame, text="Detected unknown_properties_references", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+
+        properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
+        properties_frame.pack(fill="x", pady=5)
+
+        for property in unknown_properties_references:
+            tk.Label(properties_frame, text=property, font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+
+        add_popup_window_close_button(popup, frame)
 
 
     def open_duplicate_dependencies_popup(self, duplicate_dependencies):
-        popup = tk.Toplevel(self)
-        popup.title("Duplicated dependencies")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected duplicate dependencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label(frame, text="Detected duplicate dependencies", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
         
-
         for dependency in duplicate_dependencies:
-            properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
-            properties_frame.pack(fill="x", pady=5)
+            dependency_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
+            dependency_frame.pack(fill="x", pady=5)
 
-            tk.Label(properties_frame, text=f"Group ID: {dependency[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
-            tk.Label(properties_frame, text=f"Artifact ID: {dependency[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
-            tk.Label(properties_frame, text=f"Version: {dependency[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(dependency_frame, text=f"Group ID: {dependency[0]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(dependency_frame, text=f"Artifact ID: {dependency[1]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
+            tk.Label(dependency_frame, text=f"Version: {dependency[2]}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
 
 
     def open_unused_modules_popup(self, unused_modules, module_information_to_ns_map):
-        popup = tk.Toplevel(self)
-        popup.title("Unused modules")
-        popup.configure(bg="#f5f5f5", padx=15, pady=15)
+        popup, frame = create_pop_up_window(self)
 
-        tk.Label( popup, text="Detected unused modules", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
-        
+        tk.Label(frame, text="Detected unused modules", 
+                font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
 
         for ns in unused_modules:
             group_id = module_information_to_ns_map[ns]["group_id"]
             artifact_id = module_information_to_ns_map[ns]["artifact_id"]
             version = module_information_to_ns_map[ns]["version"]
 
-            properties_frame = tk.Frame(popup, bg="white", relief="solid", borderwidth=1)
+            properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
             properties_frame.pack(fill="x", pady=5)
 
             tk.Label(properties_frame, text=f"Group ID: {group_id}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
             tk.Label(properties_frame, text=f"Artifact ID: {artifact_id}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
             tk.Label(properties_frame, text=f"Version: {version}", font=("Arial", 11), bg="white", anchor="w").pack(fill="x", padx=8, pady=(5, 2))
 
-        tk.Button( popup, text="Close", command=popup.destroy, bg="#2196F3", fg="white", relief="flat", font=("Arial", 10, "bold"), padx=12, pady=4).pack(pady=(10, 0))
+        add_popup_window_close_button(popup, frame)
+
+
+    def open_import_endpoints_to_collection_popup(self):
+        def select_collection():
+            collection = filedialog.askopenfilename(
+                title="Select JSON file",
+                filetypes=[("JSON files", "*.json"), ("All files", "*.*")]
+            )
+            if collection:
+                selected_collection_label_text.set(f"Selected: {collection}")
+                selected_collection_path.set(collection)
+
+        def select_csv():
+            csv = filedialog.askopenfilename(
+                title="Select CSV file",
+                filetypes=[("CSV files", "*.csv"), ("All files", "*.*")]
+            )
+            if csv:
+                selected_csv_label_text.set(f"Selected: {csv}")
+                selected_csv_path.set(csv)
+
+        def add_endpoints_process(selected_collection_path, selected_csv_path):
+            modified_collection = add_endpoints(selected_collection_path, selected_csv_path)
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".json",
+                filetypes=[("JSON files", "*.json"), ("All files", "*.*")]
+            )
+
+            if file_path:
+                with open(file_path, "w") as file:
+                    json.dump(json.loads(modified_collection), file, indent=2)
+
+        selected_collection_label_text = tk.StringVar(value="No collection selected")
+        selected_csv_label_text = tk.StringVar(value="No csv selected")
+        selected_collection_path = tk.StringVar(value="")
+        selected_csv_path = tk.StringVar(value="")
+
+        popup, frame = create_pop_up_window(self)
+
+        tk.Label(
+            frame, text="Import Endpoints to Collection", 
+            font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333"
+        ).pack(anchor="w", pady=(0, 10))
+        
+        tk.Label(
+            frame, textvariable=selected_collection_label_text, 
+            font=("Arial", 11), bg="#f5f5f5", fg="#333",
+            anchor="w", justify="left", wraplength=350
+        ).pack(fill="x", pady=(0, 15))
+        
+        tk.Button(
+            frame, text="Select an exported collection", command=select_collection,
+            bg="#4CAF50", fg="white"
+        ).pack(pady=(0, 15))
+
+        tk.Label(
+            frame, textvariable=selected_csv_label_text, 
+            font=("Arial", 11), bg="#f5f5f5", fg="#333",
+            anchor="w", justify="left", wraplength=350
+        ).pack(fill="x", pady=(0, 20))
+        
+        tk.Button(
+            frame, text="Select a csv", command=select_csv,
+            bg="#4CAF50", fg="white"
+        ).pack(pady=(0, 25))
+
+        tk.Button(
+            frame, text="Import endpoints", command=lambda: add_endpoints_process(selected_collection_path.get(), selected_csv_path.get()),
+            bg="#4CAF50", fg="white"
+        ).pack(pady=(0, 25))
+
+        add_popup_window_close_button(popup, frame)
+
 
 
 
