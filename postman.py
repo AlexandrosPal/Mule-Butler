@@ -1,4 +1,5 @@
 import csv
+from functools import reduce
 import json
 import xml.dom.minidom as xmlmd
 
@@ -18,15 +19,22 @@ def add_endpoints(collection_path, csv_path):
         body = entry["body"]
         bodyFormat = entry["bodyFormat"]
         caller = entry["caller"]
+        host = "{{" + f"{app}-host" + "}}"
+        port = "{{" + f"{app}-port" + "}}"
+        endpoint_folder_name = f"{method.upper()} {endpoint}"
+        layer = app.split("-")[0]
+        present_apps = [folder for folder in collection["item"]]
+        present_apps_names = [folder["name"] for folder in collection["item"]]
+        app_folder_exists = app in present_apps_names
+        present_endpoints = reduce(list.__add__, [app["item"] for app in present_apps] or [[]])
+        present_endpoints_names = [endpoint["name"] for endpoint in present_endpoints]
+        endpoint_exists = endpoint_folder_name in present_endpoints_names
+
         if entry["queryParams"]:
             queryParams = entry["queryParams"].split(",")
+
         if entry["headers"]:
             headers = entry["headers"].split(",")
-
-
-        endpoint_folder_name = f"{method.upper()} {endpoint}"
-
-        layer = app.split("-")[0]
         
         if layer == "x":
             client_num = "{{" + f"{app}-client-num-external" + "}}"
@@ -35,18 +43,12 @@ def add_endpoints(collection_path, csv_path):
             client_num = "{{" + f"{caller}-client-num" + "}}"
             client_secret = "{{" + f"{caller}-client-secret" + "}}"
 
-        host = "{{" + f"{app}-host" + "}}"
-        port = "{{" + f"{app}-port" + "}}"
-    
-        app_folder_exists = app in list(map(lambda folder: folder["name"], collection["item"]))
-
         if not app_folder_exists:
             collection["item"].append({
                 "name": app,
                 "item": []
             })
 
-        endpoint_exists = endpoint_folder_name in list(list(map(lambda endpoint: endpoint["name"], folder["item"])) for folder in collection["item"] if folder["name"] == app)[0]
         if endpoint_exists:
             continue
 
@@ -85,7 +87,7 @@ def add_endpoints(collection_path, csv_path):
             request["request"]["url"]["port"] = port
             request["request"]["url"]["path"] += endpoint.split("/")[1:]
 
-            if queryParams:
+            if queryParams and not request["name"].startswith("400"):
                 for param in queryParams:
                     request["request"]["url"]["query"] = []
                     request["request"]["url"]["query"].append({
@@ -100,7 +102,7 @@ def add_endpoints(collection_path, csv_path):
                     "type": "text"
                 })
 
-            if headers:
+            if headers and not request["name"].startswith("400"):
                 for header in headers:
                     request["request"]["header"].append({
                         "key": header,
@@ -108,70 +110,69 @@ def add_endpoints(collection_path, csv_path):
                         "type": "text"
                     })
 
-            if bodyFormat:
-                if request["name"].startswith("400"):
-                    continue
-                if bodyFormat == "json":
-                    request["request"]["body"] = {
-                        "mode": "raw",
-                        "raw": json.dumps(json.loads(body), indent=2),
-                        "options": {
-                            "raw": {
-                                "language": "json"
+            if bodyFormat and not request["name"].startswith("400"):
+                match bodyFormat:
+                    case "json":
+                        request["request"]["body"] = {
+                            "mode": "raw",
+                            "raw": json.dumps(json.loads(body), indent=2),
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
                             }
                         }
-                    }
 
-                elif bodyFormat == "xml":
-                    parsed_xml = xmlmd.parseString(body)
-                    parsed_xml = parsed_xml.toprettyxml(indent="  ")
+                    case "xml":
+                        parsed_xml = xmlmd.parseString(body)
+                        parsed_xml = parsed_xml.toprettyxml(indent="  ")
 
-                    request["request"]["body"] = {
-                        "mode": "raw",
-                        "raw": parsed_xml,
-                        "options": {
-                            "raw": {
-                                "language": "xml"
+                        request["request"]["body"] = {
+                            "mode": "raw",
+                            "raw": parsed_xml,
+                            "options": {
+                                "raw": {
+                                    "language": "xml"
+                                }
                             }
                         }
-                    }
 
-                elif bodyFormat == "multipart":
-                    fields = body.split(",")
+                    case "multipart":
+                        fields = body.split(",")
 
-                    request["request"]["body"] = {
-                        "mode": "formdata",
-                        "formdata": []
-                    }
+                        request["request"]["body"] = {
+                            "mode": "formdata",
+                            "formdata": []
+                        }
 
-                    for field in fields:
-                        if field == "data":
-                            field_type = "file"
-                            request["request"]["body"]["formdata"].append({
-                                "key": field,
-                                "type": field_type,
-                                "src": []
+                        for field in fields:
+                            if field == "data":
+                                field_type = "file"
+                                request["request"]["body"]["formdata"].append({
+                                    "key": field,
+                                    "type": field_type,
+                                    "src": []
+                                })
+                            else:
+                                field_type = "text"
+                                request["request"]["body"]["formdata"].append({
+                                    "key": field,
+                                    "value": "",
+                                    "type": field_type
+                                })
+
+                    case "octet-stream":
+                        if request["name"].startswith("415"):
+                            request["request"]["header"].append({
+                                "key": "Content-Type",
+                                "value": "text/plain",
+                                "type": "text"
                             })
-                        else:
-                            field_type = "text"
-                            request["request"]["body"]["formdata"].append({
-                                "key": field,
-                                "value": "",
-                                "type": field_type
-                            })
-
-                elif bodyFormat == "octet-stream":
-                    if request["name"].startswith("415"):
-                        request["request"]["header"].append({
-                            "key": "Content-Type",
-                            "value": "text/plain",
-                            "type": "text"
-                        })
-                    
-                    request["request"]["body"] = {
-                        "mode": "file",
-                        "file": {}
-                    }
+                        
+                        request["request"]["body"] = {
+                            "mode": "file",
+                            "file": {}
+                        }
 
 
         for item in collection["item"]:
@@ -179,10 +180,11 @@ def add_endpoints(collection_path, csv_path):
                 item["item"].append(postman_endpoint)
                 break
 
-    with open("assets/test.postman_collection.json", "w") as file:
-        file.write(json.dumps(collection, indent=2))
+    return json.dumps(collection, indent=2)
+    # with open("assets/test.postman_collection.json", "w") as file:
+    #     file.write(json.dumps(collection, indent=2))
 
-        return True
+    #     return True
 
 
 

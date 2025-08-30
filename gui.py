@@ -1,3 +1,4 @@
+import json
 import tkinter as tk
 from tkinter import filedialog
 
@@ -17,7 +18,7 @@ class MuleButlerApp(tk.Tk):
         # Window settings
         self.title("Mule Butler")
         self.geometry("550x780")
-        self.tk.call('tk', 'scaling', 1.07)
+        self.tk.call('tk', 'scaling', 1.2)
         self.configure(bg="#f5f5f5")
         self.iconbitmap("assets/logo.ico")
 
@@ -73,9 +74,6 @@ class MuleButlerApp(tk.Tk):
                 
             ],
             "POM Tools": [
-                "Version Bumper Minor",
-                "Version Bumper Patch",
-                "Insert CloudHub 2.0 Plugin",
                 "Check Duplicate Dependencies",
                 "Check Unused Modules"
             ],
@@ -361,6 +359,17 @@ class MuleButlerApp(tk.Tk):
                 selected_csv_label_text.set(f"Selected: {csv}")
                 selected_csv_path.set(csv)
 
+        def add_endpoints_process(selected_collection_path, selected_csv_path):
+            modified_collection = add_endpoints(selected_collection_path, selected_csv_path)
+            file_path = filedialog.asksaveasfilename(
+                defaultextension=".json",
+                filetypes=[("JSON files", "*.json"), ("All files", "*.*")]
+            )
+
+            if file_path:
+                with open(file_path, "w") as file:
+                    json.dump(json.loads(modified_collection), file, indent=2)
+
         selected_collection_label_text = tk.StringVar(value="No collection selected")
         selected_csv_label_text = tk.StringVar(value="No csv selected")
         selected_collection_path = tk.StringVar(value="")
@@ -396,7 +405,7 @@ class MuleButlerApp(tk.Tk):
         ).pack(pady=(0, 25))
 
         tk.Button(
-            frame, text="Import endpoints", command=lambda: add_endpoints(selected_collection_path.get(), selected_csv_path.get()),
+            frame, text="Import endpoints", command=lambda: add_endpoints_process(selected_collection_path.get(), selected_csv_path.get()),
             bg="#4CAF50", fg="white"
         ).pack(pady=(0, 25))
 
