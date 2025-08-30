@@ -11,6 +11,15 @@ def add_endpoints(collection_path, csv_path):
     with open(csv_path, "r") as raw_endpoints:
         endpoints = list(csv.DictReader(raw_endpoints, delimiter=";"))
 
+    endpoint_tracker = {}
+    for app in collection["item"]:
+        app_name = app["name"]
+        if app_name not in endpoint_tracker:
+            endpoint_tracker[app_name] = []
+        for endpoint in app["item"]:
+            endpoint_name = endpoint["name"]
+            endpoint_tracker[app_name].append(endpoint_name)
+
     for entry in endpoints:
         app = entry["app"]
         method = entry["method"]
@@ -19,16 +28,13 @@ def add_endpoints(collection_path, csv_path):
         body = entry["body"]
         bodyFormat = entry["bodyFormat"]
         caller = entry["caller"]
+        queryParams = []
+        headers = []
         host = "{{" + f"{app}-host" + "}}"
         port = "{{" + f"{app}-port" + "}}"
         endpoint_folder_name = f"{method.upper()} {endpoint}"
         layer = app.split("-")[0]
-        present_apps = [folder for folder in collection["item"]]
-        present_apps_names = [folder["name"] for folder in collection["item"]]
-        app_folder_exists = app in present_apps_names
-        present_endpoints = reduce(list.__add__, [app["item"] for app in present_apps] or [[]])
-        present_endpoints_names = [endpoint["name"] for endpoint in present_endpoints]
-        endpoint_exists = endpoint_folder_name in present_endpoints_names
+        app_folder_exists = app in endpoint_tracker
 
         if entry["queryParams"]:
             queryParams = entry["queryParams"].split(",")
@@ -44,13 +50,17 @@ def add_endpoints(collection_path, csv_path):
             client_secret = "{{" + f"{caller}-client-secret" + "}}"
 
         if not app_folder_exists:
+            endpoint_tracker[app] = []
             collection["item"].append({
                 "name": app,
                 "item": []
             })
 
+        endpoint_exists = endpoint_folder_name in endpoint_tracker[app]
         if endpoint_exists:
             continue
+        else:
+            endpoint_tracker[app].append(endpoint_folder_name)
 
         with open(f"assets/postman/request_template.json", "r") as template:
             postman_endpoint = json.loads(template.read())
@@ -70,7 +80,7 @@ def add_endpoints(collection_path, csv_path):
             request["request"]["header"][0]["value"] = client_num
             request["request"]["header"][1]["value"] = client_secret
                 
-            if layer == "x":
+            if layer != "x":
                 request["request"]["header"].append({
                     "key": "x-interface",
                     "value": interface,
@@ -79,13 +89,14 @@ def add_endpoints(collection_path, csv_path):
                 
             if not request["name"].startswith("404"):
                 request["request"]["url"]["raw"] = f"https://{host}:{port}/api/v1{endpoint}"
+                request["request"]["url"]["path"] += endpoint.split("/")[1:]
             else:
                 request["request"]["url"]["raw"] = f"https://{host}:{port}/api/v1/invalidEndpoint"
+                request["request"]["url"]["path"].append("invalidEndpoint")
 
             request["request"]["url"]["protocol"] = "https"
             request["request"]["url"]["host"].append(host)
             request["request"]["url"]["port"] = port
-            request["request"]["url"]["path"] += endpoint.split("/")[1:]
 
             if queryParams and not request["name"].startswith("400"):
                 for param in queryParams:
@@ -99,6 +110,12 @@ def add_endpoints(collection_path, csv_path):
                 request["request"]["header"].append({
                     "key": "Accept",
                     "value": "text/csv",
+                    "type": "text"
+                })
+            elif request["name"].startswith("415"):
+                request["request"]["header"].append({
+                    "key": "Content-Type",
+                    "value": "text/plain",
                     "type": "text"
                 })
 
@@ -161,19 +178,11 @@ def add_endpoints(collection_path, csv_path):
                                     "type": field_type
                                 })
 
-                    case "octet-stream":
-                        if request["name"].startswith("415"):
-                            request["request"]["header"].append({
-                                "key": "Content-Type",
-                                "value": "text/plain",
-                                "type": "text"
-                            })
-                        
+                    case "octet-stream":                        
                         request["request"]["body"] = {
                             "mode": "file",
                             "file": {}
                         }
-
 
         for item in collection["item"]:
             if item["name"] == app:
@@ -181,13 +190,3 @@ def add_endpoints(collection_path, csv_path):
                 break
 
     return json.dumps(collection, indent=2)
-    # with open("assets/test.postman_collection.json", "w") as file:
-    #     file.write(json.dumps(collection, indent=2))
-
-    #     return True
-
-
-
-
-
-add_endpoints("H:/Projects/Mule Butler/assets/test.postman_collection.json", "H:/Projects/Mule Butler/assets/postman/postman_endpoints.csv")
