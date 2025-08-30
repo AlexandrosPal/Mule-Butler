@@ -1,6 +1,7 @@
 import json
 import tkinter as tk
 from tkinter import filedialog
+from PIL import Image, ImageTk
 
 from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
@@ -17,7 +18,7 @@ class MuleButlerApp(tk.Tk):
 
         # Window settings
         self.title("Mule Butler")
-        self.geometry("550x780")
+        self.geometry("550x830")
         self.tk.call('tk', 'scaling', 1.2)
         self.configure(bg="#f5f5f5")
         self.iconbitmap("assets/logo.ico")
@@ -30,6 +31,7 @@ class MuleButlerApp(tk.Tk):
         self.create_title()
         self.create_project_selector()
         self.create_feature_buttons()
+        self.place_logo()
         self.create_status_bar()
 
     # ---------- UI Sections ----------
@@ -63,15 +65,11 @@ class MuleButlerApp(tk.Tk):
                 "Stop All Schedulers"
             ],
             "Environment Properties": [
-                "Create Env Files",
                 "Rename Env Files",
                 "Compare Env Files",
                 "Check Duplicate Properties",
                 "Check Unused Properties",
                 "Check Unknown Properties References"
-            ],
-            "Git Processes": [
-                
             ],
             "POM Tools": [
                 "Check Duplicate Dependencies",
@@ -79,12 +77,6 @@ class MuleButlerApp(tk.Tk):
             ],
             "Postman Tools": [
                 "Import Endpoints to Collection"
-            ],
-            "Validation & Reports": [
-                
-            ],
-            "CI/CD Helpers": [
-                
             ],
             "Development": [
                 "Generate basic project structure (HTTP)"
@@ -103,6 +95,14 @@ class MuleButlerApp(tk.Tk):
                     command=lambda a=action: self.run_action(a),
                     bg="#2196F3", fg="white"
                 ).pack(pady=2)
+
+
+    def place_logo(self):
+        image = Image.open("assets/logo.png")
+        resized = image.resize((100, 100), Image.LANCZOS)
+        self.logo = ImageTk.PhotoImage(resized)
+        label = tk.Label(self, image=self.logo, bg=self['bg'])
+        label.pack(pady=5)
 
 
     def create_status_bar(self):

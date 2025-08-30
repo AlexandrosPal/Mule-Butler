@@ -5,12 +5,14 @@ import xml.dom.minidom as xmlmd
 
 
 def add_endpoints(collection_path, csv_path):
+    # Get collction and CSV variables
     with open(collection_path, "r") as raw_collection:
         collection = json.loads(raw_collection.read())
 
     with open(csv_path, "r") as raw_endpoints:
         endpoints = list(csv.DictReader(raw_endpoints, delimiter=";"))
 
+    # Track all apps and endpoints in the collection
     endpoint_tracker = {}
     for app in collection["item"]:
         app_name = app["name"]
@@ -21,6 +23,7 @@ def add_endpoints(collection_path, csv_path):
             endpoint_tracker[app_name].append(endpoint_name)
 
     for entry in endpoints:
+        # Variables
         app = entry["app"]
         method = entry["method"]
         endpoint = entry["endpoint"]
@@ -49,6 +52,7 @@ def add_endpoints(collection_path, csv_path):
             client_num = "{{" + f"{caller}-client-num" + "}}"
             client_secret = "{{" + f"{caller}-client-secret" + "}}"
 
+        # Add app & endpoint folder if missing
         if not app_folder_exists:
             endpoint_tracker[app] = []
             collection["item"].append({
@@ -62,11 +66,13 @@ def add_endpoints(collection_path, csv_path):
         else:
             endpoint_tracker[app].append(endpoint_folder_name)
 
+        ### Handle endpoint requests
         with open(f"assets/postman/request_template.json", "r") as template:
             postman_endpoint = json.loads(template.read())
         
         postman_endpoint["name"] = endpoint_folder_name
 
+        # Add requests for 400 & 415 status codes
         if bodyFormat:
             with open("assets/postman/body_tests.json") as tests:
                 body_tests = json.loads(tests.read())
@@ -74,9 +80,11 @@ def add_endpoints(collection_path, csv_path):
             postman_endpoint["item"].insert(1, body_tests[0])
             postman_endpoint["item"].append(body_tests[1])
 
+        # Fill request templates with information
         for request in postman_endpoint["item"]:
             request["request"]["method"] = method
 
+            # Add standard headers
             request["request"]["header"][0]["value"] = client_num
             request["request"]["header"][1]["value"] = client_secret
                 
@@ -86,7 +94,8 @@ def add_endpoints(collection_path, csv_path):
                     "value": interface,
                     "type": "text"
                 })
-                
+            
+            # Add URL information
             if not request["name"].startswith("404"):
                 request["request"]["url"]["raw"] = f"https://{host}:{port}/api/v1{endpoint}"
                 request["request"]["url"]["path"] += endpoint.split("/")[1:]
@@ -98,14 +107,16 @@ def add_endpoints(collection_path, csv_path):
             request["request"]["url"]["host"].append(host)
             request["request"]["url"]["port"] = port
 
+            # Add query params
             if queryParams and not request["name"].startswith("400"):
+                request["request"]["url"]["query"] = []
                 for param in queryParams:
-                    request["request"]["url"]["query"] = []
                     request["request"]["url"]["query"].append({
                         "key": param,
                         "value": ""
                     })
 
+            # Add error headers
             if request["name"].startswith("406"):
                 request["request"]["header"].append({
                     "key": "Accept",
@@ -119,6 +130,7 @@ def add_endpoints(collection_path, csv_path):
                     "type": "text"
                 })
 
+            # Add headers
             if headers and not request["name"].startswith("400"):
                 for header in headers:
                     request["request"]["header"].append({
@@ -127,6 +139,7 @@ def add_endpoints(collection_path, csv_path):
                         "type": "text"
                     })
 
+            # Add body based on format
             if bodyFormat and not request["name"].startswith("400"):
                 match bodyFormat:
                     case "json":
@@ -184,6 +197,7 @@ def add_endpoints(collection_path, csv_path):
                             "file": {}
                         }
 
+        # Add endpoint folder to correct app folder in collection
         for item in collection["item"]:
             if item["name"] == app:
                 item["item"].append(postman_endpoint)
