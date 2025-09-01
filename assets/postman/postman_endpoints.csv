@@ -4,3 +4,4 @@ x-web;/ocr/personalizedoffer;POST;P21_IF3;bill-type,bill-id,file-id,session-id,d
 x-app;/account/:accountid/supplies/:supplyid;PATCH;P06_IF2;tracking;{"alias": "Casa al mare"};json;user-id;
 x-app;/account/:accountid;GET;P69_IF420;;;;;
 x-app;/account/:accountid;delete;P69_IF666;;;;;
+p-masterdata;/account/align;post;P69_IF666;;;;;x-sf
