@@ -83,11 +83,16 @@ class MuleButlerApp(tk.Tk):
             ]
         }
 
-        for category, actions in features.items():
+        for index, (category, actions) in enumerate(features.items()):
+            last_index = len(features.items()) - 1
+            if index != last_index:
+                pad_y = 5
+            else:
+                pad_y = 0
             cat_frame = tk.LabelFrame(
                 frame_features, text=category, bg="#f5f5f5", padx=10, pady=10
             )
-            cat_frame.pack(fill="x", pady=5)
+            cat_frame.pack(fill="x", pady=pad_y)
 
             for action in actions:
                 tk.Button(
@@ -98,10 +103,10 @@ class MuleButlerApp(tk.Tk):
 
 
     def place_logo(self):
-        image = Image.open("assets/logo.png")
-        resized = image.resize((100, 100), Image.LANCZOS)
-        self.logo = ImageTk.PhotoImage(resized)
+        self.logo = tk.PhotoImage(file="assets/logo_small.png")
+
         label = tk.Label(self, image=self.logo, bg=self['bg'])
+        label.image = self.logo
         label.pack(pady=5)
 
 
