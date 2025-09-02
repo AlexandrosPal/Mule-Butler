@@ -1,7 +1,6 @@
 import json
 import tkinter as tk
 from tkinter import filedialog
-from PIL import Image, ImageTk
 
 from development import generate_basic_project_structure_http
 from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
