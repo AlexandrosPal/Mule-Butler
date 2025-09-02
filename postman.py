@@ -203,13 +203,18 @@ def add_endpoints(collection_path, csv_path):
                 item["item"].append(postman_endpoint)
                 break
         
-        sort_order = {"x": 0, "p": 1, "s": 2}
-        collection["item"] = sorted(
-            sorted(
-                collection["item"],
-                key=lambda app: app["name"][2]
-            ),
-            key=lambda app: sort_order[app["name"][0]]
+    sort_order = {"x": 0, "p": 1, "s": 2}
+    collection["item"] = sorted(
+        sorted(
+            collection["item"],
+            key=lambda app: app["name"][2]
+        ),
+        key=lambda app: sort_order[app["name"][0]]
+    )
+    for app_folder in collection["item"]:
+        app_folder["item"] = sorted(
+            app_folder["item"],
+            key=lambda endpoint: endpoint["name"]
         )
 
     return json.dumps(collection, indent=2)
