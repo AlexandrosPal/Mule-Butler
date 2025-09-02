@@ -197,12 +197,13 @@ def add_endpoints(collection_path, csv_path):
                             "file": {}
                         }
 
-        # Add endpoint folder to correct app folder in collection and sort it
+        # Add endpoint folder to correct app folder in collection
         for item in collection["item"]:
             if item["name"] == app:
                 item["item"].append(postman_endpoint)
                 break
-        
+    
+    # Sort whole collection
     sort_order = {"x": 0, "p": 1, "s": 2}
     collection["item"] = sorted(
         sorted(
