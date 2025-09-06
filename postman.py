@@ -6,7 +6,7 @@ import xml.dom.minidom as xmlmd
 
 def add_endpoints(collection_path, csv_path):
     # Get collction and CSV variables
-    with open(collection_path, "r") as raw_collection:
+    with open(collection_path, "r", encoding="utf-8") as raw_collection:
         collection = json.loads(raw_collection.read())
 
     with open(csv_path, "r") as raw_endpoints:

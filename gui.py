@@ -17,7 +17,7 @@ class MuleButlerApp(tk.Tk):
 
         # Window settings
         self.title("Mule Butler")
-        self.geometry("550x830")
+        self.geometry("550x850")
         self.tk.call('tk', 'scaling', 1.2)
         self.configure(bg="#f5f5f5")
         self.iconbitmap("assets/logo.ico")
