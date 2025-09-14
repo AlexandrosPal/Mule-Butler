@@ -63,7 +63,7 @@ def rename_env_files(project_path, old_name, new_name):
 
 
 def compare_env_files(project_path):
-    properties = extract_all_properties(project_path)
+    properties = extract_all_properties(project_path, includeValues=True)
     envs = list(properties.keys())
     base_env = envs[0]
     other_envs = envs
@@ -71,17 +71,35 @@ def compare_env_files(project_path):
     
     base_config_public = properties[base_env]["public"]
     base_config_secure = properties[base_env]["secure"]
-    
+
+    base_config_public_keys = [list(property.keys())[0] for property in properties[base_env]["public"]]
+    base_config_secure_keys = [list(property.keys())[0] for property in properties[base_env]["secure"]]
+
     inconsistencies = []
 
     for env in other_envs:
-        public_diff = [property for property in base_config_public if property not in properties[env]["public"]]
-        secure_diff = [property for property in base_config_secure if property not in properties[env]["secure"]]
+        compare_config_public_values = [property for property in properties[env]["public"]]
+        compare_config_secure_values = [property for property in properties[env]["secure"]]
 
-        if public_diff:
-            inconsistencies.append({env: public_diff})
-        if secure_diff:
-            inconsistencies.append({env: secure_diff})
+        compare_config_public_keys = [list(property.keys())[0] for property in properties[env]["public"]]
+        compare_config_secure_keys = [list(property.keys())[0] for property in properties[env]["secure"]]
+
+        public_diff_values = [property for property in base_config_public if property not in compare_config_public_values]
+        secure_diff_values = [property for property in base_config_secure if property not in compare_config_secure_values]
+
+        public_diff_keys = [property for property in base_config_public_keys if property not in compare_config_public_keys]
+        secure_diff_keys = [property for property in base_config_secure_keys if property not in compare_config_secure_keys]
+
+        public_diff_values = list(filter(lambda property: list(property.keys())[0] not in public_diff_keys, public_diff_values))
+        secure_diff_values = list(filter(lambda property: list(property.keys())[0] not in secure_diff_keys, secure_diff_values))
+        
+        if public_diff_values or public_diff_keys:
+            inconsistencies.append({env: public_diff_values + public_diff_keys})
+
+        if secure_diff_values:
+            inconsistencies.append({env: secure_diff_values})
+        if secure_diff_keys:
+            inconsistencies.append({env: secure_diff_keys})
 
     return inconsistencies
 
