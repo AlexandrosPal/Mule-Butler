@@ -7,6 +7,8 @@ def get_all_properties_files(project_path):
     all_files = {"local": [], "dev": [], "qa": [], "prod": []}
     if "local" in all_resources:
         all_files["local"] = os.listdir(f"{project_path}/src/main/resources/local")
+    if "design" in all_resources:
+        all_files["design"] = os.listdir(f"{project_path}/src/main/resources/design")
     if "dev" in all_resources:
         all_files["dev"] = os.listdir(f"{project_path}/src/main/resources/dev")
     if "qa" in all_resources:
