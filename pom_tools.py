@@ -3,6 +3,7 @@ import re
 from utils.file_utils import get_all_xml_files, get_project_structure_asset_file
 from utils.module_utils import retrieve_module_namespace, get_saved_modules_namespaces, save_module_namespace
 from utils.pom_utils import get_pom_file, get_pom_dependencies, get_pom_plugins
+from utils.ui_utils import set_status_bar_message
 
 
 def bump_pom_version(project_path, section):
@@ -147,3 +148,20 @@ def check_unused_modules(project_path):
     unused_modules = list({module: count for module, count in module_usage_tracker.items() if count == 0}.keys())
     
     return unused_modules, module_information_to_ns_map
+
+
+def action_check_duplicate_dependencies(self, project_path):
+    duplicate_dependencies = check_duplicate_dependencies(project_path)
+
+    if duplicate_dependencies:
+        self.open_duplicate_dependencies_popup(duplicate_dependencies)
+    else:
+        set_status_bar_message(self, "All dependencies are unique")
+
+def action_check_unused_modules(self, project_path):
+    unused_modules, module_information_to_ns_map = check_unused_modules(project_path)
+
+    if unused_modules:
+        self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
+    else:
+        set_status_bar_message(self, "All modules are used")

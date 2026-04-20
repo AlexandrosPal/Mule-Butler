@@ -3,6 +3,7 @@ import re
 
 from utils.file_utils import get_all_xml_files
 from utils.properties_utils import get_all_properties_files, extract_all_properties
+from utils.ui_utils import set_status_bar_message
 
 def create_env_files(project_path):
     all_files = get_all_properties_files(project_path)
@@ -176,3 +177,36 @@ def check_unknown_properties_references(project_path):
                     unknown_properties_references.add(property)
     
     return unknown_properties_references
+
+
+def action_compare_env_files(self, project_path):
+    inconsistencies = compare_env_files(project_path)
+
+    if inconsistencies:
+        self.open_inconsistencies_popup(inconsistencies)
+    else:
+        set_status_bar_message(self, "All properties are aligned")
+
+def action_check_duplicate_properties(self, project_path):
+    duplicate_properties = check_duplicate_properties(project_path)
+
+    if duplicate_properties:
+        self.open_duplicate_properties_popup(duplicate_properties)
+    else:
+        set_status_bar_message(self, "All properties are unique")
+
+def action_check_unused_properties(self, project_path):
+    unused_properties = check_unused_properties(project_path)
+    
+    if unused_properties:
+        self.open_unused_properties_popup(unused_properties)
+    else:
+        set_status_bar_message(self, "All properties are in use")
+
+def action_check_unknown_properties_references(self, project_path):
+    unknown_properties_references = check_unknown_properties_references(project_path)
+
+    if unknown_properties_references:
+        self.open_unknown_properties_references_popup(unknown_properties_references)
+    else:
+        set_status_bar_message(self, "All properties references are valid")

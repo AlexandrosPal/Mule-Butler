@@ -3,9 +3,9 @@ import tkinter as tk
 from tkinter import filedialog
 
 from development import generate_basic_project_structure_http
-from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
+from envrionment_properties import create_env_files, rename_env_files, action_compare_env_files, action_check_duplicate_properties, action_check_unused_properties, action_check_unknown_properties_references
 from flows_and_schedulers import toggle_schedulers
-from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
+from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, action_check_duplicate_dependencies, action_check_unused_modules
 from postman import add_endpoints
 from utils.file_utils import is_valid_mule_project
 from utils.ui_utils import set_status_bar_message, create_pop_up_window, add_popup_window_close_button
@@ -74,11 +74,14 @@ class MuleButlerApp(tk.Tk):
                 "Check Duplicate Dependencies",
                 "Check Unused Modules"
             ],
-            "Postman Tools": [
-                "Import Endpoints to Collection"
-            ],
+            # "Postman Tools": [
+            #     "Import Endpoints to Collection"
+            # ],
             "Development": [
                 "Generate basic project structure (HTTP)"
+            ],
+            "Workflows": [
+                "Check merge readiness"
             ]
         }
 
@@ -150,36 +153,16 @@ class MuleButlerApp(tk.Tk):
                 self.open_rename_popup(project_path)
 
             case "Compare Env Files":
-                inconsistencies = compare_env_files(project_path)
-
-                if inconsistencies:
-                    self.open_inconsistencies_popup(inconsistencies)
-                else:
-                    set_status_bar_message(self, "All properties are aligned")
+                action_compare_env_files(self, project_path)
 
             case "Check Duplicate Properties":
-                duplicate_properties = check_duplicate_properties(project_path)
-
-                if duplicate_properties:
-                    self.open_duplicate_properties_popup(duplicate_properties)
-                else:
-                    set_status_bar_message(self, "All properties are unique")
+                action_check_duplicate_properties(self, project_path)
 
             case "Check Unused Properties":
-                unused_properties = check_unused_properties(project_path)
-                
-                if unused_properties:
-                    self.open_unused_properties_popup(unused_properties)
-                else:
-                    set_status_bar_message(self, "All properties are in use")
+                action_check_unused_properties(self, project_path)
 
             case "Check Unknown Properties References":
-                unknown_properties_references = check_unknown_properties_references(project_path)
-
-                if unknown_properties_references:
-                    self.open_unknown_properties_references_popup(unknown_properties_references)
-                else:
-                    set_status_bar_message(self, "All properties references are valid")
+                action_check_unknown_properties_references(self, project_path)
 
             case "Version Bumper Minor":
                 bump_pom_version(project_path, "minor")
@@ -191,30 +174,28 @@ class MuleButlerApp(tk.Tk):
 
             case "Insert CloudHub 2.0 Plugin":
                 import_cloudhub_deployment_plugin(project_path)
-                set_status_bar_message(self, f"Plugin imported")
+                set_status_bar_message(self, "Plugin imported")
 
             case "Check Duplicate Dependencies":
-                duplicate_dependencies = check_duplicate_dependencies(project_path)
-
-                if duplicate_dependencies:
-                    self.open_duplicate_dependencies_popup(duplicate_dependencies)
-                else:
-                    set_status_bar_message(self, f"All dependencies are unique")
+                action_check_duplicate_dependencies(self, project_path)
 
             case "Check Unused Modules":
-                unused_modules, module_information_to_ns_map = check_unused_modules(project_path)
-
-                if unused_modules:
-                    self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
-                else:
-                    set_status_bar_message(self, f"All modules are used")
+                action_check_unused_modules(self, project_path)
 
             case "Import Endpoints to Collection":
                 self.open_import_endpoints_to_collection_popup()
 
             case "Generate basic project structure (HTTP)":
                 generate_basic_project_structure_http(project_path)
-                set_status_bar_message(self, f"Basic structure implemented")
+                set_status_bar_message(self, "Basic structure implemented")
+
+            case "Check merge readiness":
+                action_check_duplicate_dependencies(self, project_path)
+                action_check_unused_modules(self, project_path)
+                action_compare_env_files(self, project_path)
+                action_check_unused_properties(self, project_path)
+                action_check_duplicate_dependencies(self, project_path)
+                action_check_unknown_properties_references(self, project_path)
 
 
     def open_rename_popup(self, project_path):
@@ -296,7 +277,7 @@ class MuleButlerApp(tk.Tk):
     def open_unknown_properties_references_popup(self, unknown_properties_references):
         popup, frame = create_pop_up_window(self)
 
-        tk.Label(frame, text="Detected unknown_properties_references", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label(frame, text="Detected unknown properties references", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
 
         properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
         properties_frame.pack(fill="x", pady=5)
