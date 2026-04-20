@@ -194,7 +194,7 @@ class MuleButlerApp(tk.Tk):
                 action_check_unused_modules(self, project_path)
                 action_compare_env_files(self, project_path)
                 action_check_unused_properties(self, project_path)
-                action_check_duplicate_dependencies(self, project_path)
+                action_check_duplicate_properties(self, project_path)
                 action_check_unknown_properties_references(self, project_path)
 
 
