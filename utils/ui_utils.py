@@ -1,12 +1,22 @@
 import tkinter as tk
 
 
+def set_status_bar_message(self, message):
+    self.status_var.set(message)
+
+    return True
+
+
 def create_pop_up_window(self):
     popup = tk.Toplevel(self)
     popup.title("Unused modules")
     popup.configure(bg="#f5f5f5", padx=15, pady=15)
 
     popup.geometry("400x500")
+
+    popup.transient(self)
+    popup.grab_set()
+    popup.lift()
 
     canvas = tk.Canvas(popup, bg="#f5f5f5", highlightthickness=0, width=350)
     scrollbar = tk.Scrollbar(popup, orient="vertical", command=canvas.yview)

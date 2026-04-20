@@ -7,17 +7,21 @@ def get_all_properties_files(project_path):
     all_files = {"local": [], "dev": [], "qa": [], "prod": []}
     if "local" in all_resources:
         all_files["local"] = os.listdir(f"{project_path}/src/main/resources/local")
+    if "design" in all_resources:
+        all_files["design"] = os.listdir(f"{project_path}/src/main/resources/design")
     if "dev" in all_resources:
         all_files["dev"] = os.listdir(f"{project_path}/src/main/resources/dev")
     if "qa" in all_resources:
         all_files["qa"] = os.listdir(f"{project_path}/src/main/resources/qa")
+    if "test" in all_resources:
+        all_files["test"] = os.listdir(f"{project_path}/src/main/resources/test")
     if "prod" in all_resources:
         all_files["prod"] = os.listdir(f"{project_path}/src/main/resources/prod")
 
     return all_files
     
 
-def extract_all_properties(project_path):
+def extract_all_properties(project_path, includeValues=False):
     all_files = get_all_properties_files(project_path)
 
     properties = {}       
@@ -36,9 +40,16 @@ def extract_all_properties(project_path):
             for line in file_content:
                 if  line.startswith("#") or line == "\n":
                     continue
-                if "sec" in file:
-                    properties[folder]["secure"].append(line.split("=")[0])
+
+                if includeValues:
+                    property_key, value = line.split("=")
+                    property = {property_key: value}
                 else:
-                    properties[folder]["public"].append(line.split("=")[0])
+                    property = line.split("=")[0]
+
+                if "sec" in file:
+                    properties[folder]["secure"].append(property)
+                else:
+                    properties[folder]["public"].append(property)
     
     return properties

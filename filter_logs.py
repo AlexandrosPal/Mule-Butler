@@ -41,4 +41,4 @@ for index, log in enumerate(logs_json):
 
 filtered_logs = list(filter(None, logs_json))
 
-print(filtered_logs)
+print(json.dumps(filtered_logs, indent=2))

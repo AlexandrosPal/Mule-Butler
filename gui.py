@@ -1,15 +1,14 @@
 import json
 import tkinter as tk
 from tkinter import filedialog
-from PIL import Image, ImageTk
 
 from development import generate_basic_project_structure_http
-from envrionment_properties import create_env_files, rename_env_files, compare_env_files, check_duplicate_properties, check_unused_properties, check_unknown_properties_references
+from envrionment_properties import create_env_files, rename_env_files, action_compare_env_files, action_check_duplicate_properties, action_check_unused_properties, action_check_unknown_properties_references
 from flows_and_schedulers import toggle_schedulers
-from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, check_duplicate_dependencies, check_unused_modules
+from pom_tools import bump_pom_version, import_cloudhub_deployment_plugin, action_check_duplicate_dependencies, action_check_unused_modules
 from postman import add_endpoints
 from utils.file_utils import is_valid_mule_project
-from utils.ui_utils import create_pop_up_window, add_popup_window_close_button
+from utils.ui_utils import set_status_bar_message, create_pop_up_window, add_popup_window_close_button
 
 
 class MuleButlerApp(tk.Tk):
@@ -18,7 +17,7 @@ class MuleButlerApp(tk.Tk):
 
         # Window settings
         self.title("Mule Butler")
-        self.geometry("550x830")
+        self.geometry("550x850")
         self.tk.call('tk', 'scaling', 1.2)
         self.configure(bg="#f5f5f5")
         self.iconbitmap("assets/logo.ico")
@@ -75,19 +74,27 @@ class MuleButlerApp(tk.Tk):
                 "Check Duplicate Dependencies",
                 "Check Unused Modules"
             ],
-            "Postman Tools": [
-                "Import Endpoints to Collection"
-            ],
+            # "Postman Tools": [
+            #     "Import Endpoints to Collection"
+            # ],
             "Development": [
                 "Generate basic project structure (HTTP)"
+            ],
+            "Workflows": [
+                "Check merge readiness"
             ]
         }
 
-        for category, actions in features.items():
+        for index, (category, actions) in enumerate(features.items()):
+            last_index = len(features.items()) - 1
+            if index != last_index:
+                pad_y = 5
+            else:
+                pad_y = 0
             cat_frame = tk.LabelFrame(
                 frame_features, text=category, bg="#f5f5f5", padx=10, pady=10
             )
-            cat_frame.pack(fill="x", pady=5)
+            cat_frame.pack(fill="x", pady=pad_y)
 
             for action in actions:
                 tk.Button(
@@ -98,10 +105,10 @@ class MuleButlerApp(tk.Tk):
 
 
     def place_logo(self):
-        image = Image.open("assets/logo.png")
-        resized = image.resize((100, 100), Image.LANCZOS)
-        self.logo = ImageTk.PhotoImage(resized)
+        self.logo = tk.PhotoImage(file="assets/logo_small.png")
+
         label = tk.Label(self, image=self.logo, bg=self['bg'])
+        label.image = self.logo
         label.pack(pady=5)
 
 
@@ -114,103 +121,81 @@ class MuleButlerApp(tk.Tk):
         folder = filedialog.askdirectory()
 
         if not is_valid_mule_project(folder):
-            self.status_var.set("Please select a valid mule project.")
+            set_status_bar_message(self, "Please select a valid mule project.")
             return None
 
         elif folder:
             self.project_path_var.set(folder)
-            self.status_var.set(f"Project loaded from: {folder}")
+            set_status_bar_message(self, f"Project loaded from: {folder}")
 
 
     def run_action(self, action_name):
         project_path = self.project_path_var.get()
 
         if not project_path and action_name != "Import Endpoints to Collection":
-            self.status_var.set("Please select a project folder first.")
+            set_status_bar_message(self, "Please select a project folder first.")
             return None
 
         match action_name:
             case "Start All Schedulers":
                 toggle_schedulers(project_path, "start")
-                self.status_var.set(f"Schedulers stopped in {project_path}")
+                set_status_bar_message(self, f"Schedulers stopped in {project_path}")
 
             case "Stop All Schedulers":
                 toggle_schedulers(project_path, "stop")
-                self.status_var.set(f"Schedulers stopped in {project_path}")
+                set_status_bar_message(self, f"Schedulers stopped in {project_path}")
                     
             case "Create Env Files":
                 create_env_files(project_path)
-                self.status_var.set(f"Environment files created at {project_path}")
+                set_status_bar_message(self, f"Environment files created at {project_path}")
 
             case "Rename Env Files":
                 self.open_rename_popup(project_path)
 
             case "Compare Env Files":
-                inconsistencies = compare_env_files(project_path)
-
-                if inconsistencies:
-                    self.open_inconsistencies_popup(inconsistencies)
-                else:
-                    self.status_var.set("All properties are aligned")
+                action_compare_env_files(self, project_path)
 
             case "Check Duplicate Properties":
-                duplicate_properties = check_duplicate_properties(project_path)
-
-                if duplicate_properties:
-                    self.open_duplicate_properties_popup(duplicate_properties)
-                else:
-                    self.status_var.set("All properties are unique")
+                action_check_duplicate_properties(self, project_path)
 
             case "Check Unused Properties":
-                unused_properties = check_unused_properties(project_path)
-                
-                if unused_properties:
-                    self.open_unused_properties_popup(unused_properties)
-                else:
-                    self.status_var.set("All properties are in use")
+                action_check_unused_properties(self, project_path)
 
             case "Check Unknown Properties References":
-                unknown_properties_references = check_unknown_properties_references(project_path)
-
-                if unknown_properties_references:
-                    self.open_unknown_properties_references_popup(unknown_properties_references)
-                else:
-                    self.status_var.set("All properties references are valid")
+                action_check_unknown_properties_references(self, project_path)
 
             case "Version Bumper Minor":
                 bump_pom_version(project_path, "minor")
-                self.status_var.set("Minor POM version bumped")
+                set_status_bar_message(self, "Minor POM version bumped")
             
             case "Version Bumper Patch":
                 bump_pom_version(project_path, "patch")
-                self.status_var.set("Minor POM version bumped")
+                set_status_bar_message(self, "Minor POM version bumped")
 
             case "Insert CloudHub 2.0 Plugin":
                 import_cloudhub_deployment_plugin(project_path)
-                self.status_var.set(f"Plugin imported")
+                set_status_bar_message(self, "Plugin imported")
 
             case "Check Duplicate Dependencies":
-                duplicate_dependencies = check_duplicate_dependencies(project_path)
-
-                if duplicate_dependencies:
-                    self.open_duplicate_dependencies_popup(duplicate_dependencies)
-                else:
-                    self.status_var.set(f"All dependencies are unique")
+                action_check_duplicate_dependencies(self, project_path)
 
             case "Check Unused Modules":
-                unused_modules, module_information_to_ns_map = check_unused_modules(project_path)
-
-                if unused_modules:
-                    self.open_unused_modules_popup(unused_modules, module_information_to_ns_map)
-                else:
-                    self.status_var.set(f"All modules are used")
+                action_check_unused_modules(self, project_path)
 
             case "Import Endpoints to Collection":
                 self.open_import_endpoints_to_collection_popup()
 
             case "Generate basic project structure (HTTP)":
                 generate_basic_project_structure_http(project_path)
-                self.status_var.set(f"Basic structure implemented")
+                set_status_bar_message(self, "Basic structure implemented")
+
+            case "Check merge readiness":
+                action_check_duplicate_dependencies(self, project_path)
+                action_check_unused_modules(self, project_path)
+                action_compare_env_files(self, project_path)
+                action_check_unused_properties(self, project_path)
+                action_check_duplicate_dependencies(self, project_path)
+                action_check_unknown_properties_references(self, project_path)
 
 
     def open_rename_popup(self, project_path):
@@ -231,7 +216,7 @@ class MuleButlerApp(tk.Tk):
             old_env = old_env_var.get().strip()
             new_env = new_env_var.get().strip()
             if not old_env or not new_env:
-                self.status_var.set("Please fill in both environment fields.")
+                set_status_bar_message(self, "Please fill in both environment fields.")
                 return
             rename_env_files(project_path, old_env, new_env)
 
@@ -292,7 +277,7 @@ class MuleButlerApp(tk.Tk):
     def open_unknown_properties_references_popup(self, unknown_properties_references):
         popup, frame = create_pop_up_window(self)
 
-        tk.Label(frame, text="Detected unknown_properties_references", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
+        tk.Label(frame, text="Detected unknown properties references", font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333").pack(anchor="w", pady=(0, 10))
 
         properties_frame = tk.Frame(frame, bg="white", relief="solid", borderwidth=1)
         properties_frame.pack(fill="x", pady=5)
@@ -376,38 +361,30 @@ class MuleButlerApp(tk.Tk):
         selected_csv_path = tk.StringVar(value="")
 
         popup, frame = create_pop_up_window(self)
+        popup.geometry("280x370")
 
-        tk.Label(
-            frame, text="Import Endpoints to Collection", 
-            font=("Arial", 13, "bold"), bg="#f5f5f5", fg="#333"
-        ).pack(anchor="w", pady=(0, 10))
-        
-        tk.Label(
-            frame, textvariable=selected_collection_label_text, 
-            font=("Arial", 11), bg="#f5f5f5", fg="#333",
-            anchor="w", justify="left", wraplength=350
-        ).pack(fill="x", pady=(0, 15))
-        
-        tk.Button(
-            frame, text="Select an exported collection", command=select_collection,
-            bg="#4CAF50", fg="white"
-        ).pack(pady=(0, 15))
+        tk.Label( frame, text="Import Endpoints to Collection", font=("Arial", 14, "bold"), bg="#f5f5f5", fg="#333") \
+            .pack(anchor="w", pady=(0, 20))
 
-        tk.Label(
-            frame, textvariable=selected_csv_label_text, 
-            font=("Arial", 11), bg="#f5f5f5", fg="#333",
-            anchor="w", justify="left", wraplength=350
-        ).pack(fill="x", pady=(0, 20))
-        
-        tk.Button(
-            frame, text="Select a csv", command=select_csv,
-            bg="#4CAF50", fg="white"
-        ).pack(pady=(0, 25))
+        collection_frame = tk.Frame(frame, bg="#f5f5f5")
+        collection_frame.pack(fill="x", pady=(0, 15))
+        tk.Button( collection_frame, text="Select an exported collection", command=select_collection, bg="#2196F3", fg="white", padx=10, pady=5) \
+            .pack()
+ 
+        tk.Label( collection_frame, textvariable=selected_collection_label_text, font=("Arial", 11), bg="#f5f5f5", fg="#333", anchor="w", justify="left", wraplength=400) \
+            .pack()
 
-        tk.Button(
-            frame, text="Import endpoints", command=lambda: add_endpoints_process(selected_collection_path.get(), selected_csv_path.get()),
-            bg="#4CAF50", fg="white"
-        ).pack(pady=(0, 25))
+        csv_frame = tk.Frame(frame, bg="#f5f5f5")
+        csv_frame.pack(fill="x", pady=(0, 20))
+        tk.Button( csv_frame, text="Select a CSV", command=select_csv, bg="#2196F3", fg="white", padx=10, pady=5) \
+            .pack()
+ 
+        tk.Label( csv_frame, textvariable=selected_csv_label_text, font=("Arial", 11), bg="#f5f5f5", fg="#333", anchor="w", justify="left", wraplength=400) \
+            .pack()
+        
+        tk.Button( frame, text="Import Endpoints", command=lambda: add_endpoints_process(selected_collection_path.get(), selected_csv_path.get()), bg="#2196F3", fg="white", padx=15, pady=8) \
+            .pack(pady=(0, 10))
+
 
         add_popup_window_close_button(popup, frame)
 
