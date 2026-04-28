@@ -85,11 +85,11 @@ def compare_env_files(project_path):
         compare_config_public_keys = [list(property.keys())[0] for property in properties[env]["public"]]
         compare_config_secure_keys = [list(property.keys())[0] for property in properties[env]["secure"]]
 
-        public_diff_values = [property for property in base_config_public if property not in compare_config_public_values]
-        secure_diff_values = [property for property in base_config_secure if property not in compare_config_secure_values]
+        public_diff_values = [property for property in compare_config_public_values if property not in base_config_public]
+        secure_diff_values = [property for property in compare_config_secure_values if property not in base_config_secure]
 
-        public_diff_keys = [property for property in base_config_public_keys if property not in compare_config_public_keys]
-        secure_diff_keys = [property for property in base_config_secure_keys if property not in compare_config_secure_keys]
+        public_diff_keys = [property for property in compare_config_public_keys if property not in base_config_public_keys]
+        secure_diff_keys = [property for property in compare_config_secure_keys if property not in base_config_secure_keys]
 
         public_diff_values = list(filter(lambda property: list(property.keys())[0] not in public_diff_keys, public_diff_values))
         secure_diff_values = list(filter(lambda property: list(property.keys())[0] not in secure_diff_keys, secure_diff_values))
