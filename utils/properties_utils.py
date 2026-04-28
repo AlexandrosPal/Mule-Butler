@@ -42,7 +42,8 @@ def extract_all_properties(project_path, includeValues=False):
                     continue
 
                 if includeValues:
-                    property_key, value = line.split("=")
+                    property_key, *value = line.split("=")
+                    value = "=".join(value)
                     property = {property_key: value}
                 else:
                     property = line.split("=")[0]
